@@ -1,8 +1,17 @@
-﻿# AIquota 0.1.0
+﻿# AIquota release notes
+
+## 0.2.0
+
+- Add **Start with Windows** to the panel and tray menus for automatic launch at sign-in.
+- Keep the panel menu open during layout, direction, header, theme, and always-on-top changes. Keep either menu open when changing **Start with Windows**.
+- Show a recovery header with a **Connections** button when every provider is hidden. Restore the previous header preference as soon as a provider is shown.
+- Apply per-monitor DPI when running through `dotnet AIquota.dll`. Check sizing across mixed-DPI displays when moving, showing, and reopening the panel.
+
+## 0.1.0
 
 Windows x64 desktop widget with menus in ten languages, six layouts, independent background and content opacity, and an optional header. New installations start in Quiet mode with the header hidden. The menu keeps Quiet and Detailed at the top and groups the other four views under More layouts. The panel stays out of Alt+Tab. Double-click the Q in the notification area to restore a hidden panel.
 
-## Connections
+### Connections
 
 The Connections submenu includes local client detection, setup instructions in ten languages, per-provider tests, visibility controls and a diagnostic summary without account data. The command-line check returns a nonzero exit code when a requested provider fails.
 

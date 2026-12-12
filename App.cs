@@ -142,13 +142,6 @@ partial class PanelWindow:Window {
             if(!Hidden(i))first=false;
             DrawService(i);
         }
-        if(cfg.HiddenMask==15){
-            var restore=new Border{Background=Brushes.Transparent,Padding=new Thickness(16,10,16,10),Cursor=System.Windows.Input.Cursors.Hand,
-                Child=Label(Tr("connections"),Ink,13,true)};
-            restore.MouseLeftButtonDown+=(_,e)=>e.Handled=true;
-            restore.MouseLeftButtonUp+=(_,_)=>{ContextMenu.PlacementTarget=this;ContextMenu.IsOpen=true;};
-            groups.Children.Add(restore);
-        }
         UpdateText();
     }
     void UpdateText(){
@@ -287,7 +280,7 @@ partial class PanelWindow:Window {
         arc.StrokeDashArray=new DoubleCollection{length,length};
         double left=Math.Clamp(next-Now,0,60);
         arc.StrokeDashOffset=length*(1-left/60);
-        if(!preview && !cfg.Headless && left>0)
+        if(!preview && !cfg.Headless && !AllServicesHidden && left>0)
             arc.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty,
                 new DoubleAnimation(arc.StrokeDashOffset,length,TimeSpan.FromSeconds(left)));
     }
@@ -296,16 +289,26 @@ partial class PanelWindow:Window {
         Background=Brushes.Transparent;Topmost=cfg.Pin;
         var head=new DockPanel{Margin=new Thickness(16,7,12,7),Background=Brushes.Transparent};
         head.MouseLeftButtonDown+=MovePanel;
-        head.Visibility=cfg.Headless?Visibility.Collapsed:Visibility.Visible;
+        bool empty=AllServicesHidden;
+        head.Visibility=cfg.Headless && !empty?Visibility.Collapsed:Visibility.Visible;
         groups.MouseLeftButtonDown-=MovePanel;
         if(cfg.Headless)groups.MouseLeftButtonDown+=MovePanel;
         groups.Background=Brushes.Transparent;
         panelFill.Color=((SolidColorBrush)Surface).Color;
         highlightFill.Color=((SolidColorBrush)ColorOf(cfg.Light?"#F1F3F6":"#262629")).Color;
         hoverFill.Color=((SolidColorBrush)ColorOf(cfg.Light?"#E6EAF0":"#303034")).Color;
-        DockPanel.SetDock(refresh,Dock.Right);
         if(refresh.Parent is DockPanel old)old.Children.Remove(refresh);
-        head.Children.Add(refresh);
+        if(empty){
+            var connections=new Button{Content=Tr("connections"),Foreground=Ink,Background=Surface,BorderBrush=Line,
+                Margin=new Thickness(14,0,0,0),Padding=new Thickness(10,4,10,4),MinHeight=32,
+                Template=(ControlTemplate)menuStyles["Action"],FocusVisualStyle=(Style)menuStyles["RoundedFocus"]};
+            connections.Click+=(_,_)=>OpenConnectionsMenu(connections);
+            DockPanel.SetDock(connections,Dock.Right);
+            head.Children.Add(connections);
+        }else{
+            DockPanel.SetDock(refresh,Dock.Right);
+            head.Children.Add(refresh);
+        }
         head.Children.Add(Label("AIquota",Ink,18,true));
         arc.Data=Geometry.Parse("M20,6 A14,14 0 1 1 19.999,6");
         arc.Stroke=ColorOf(cfg.Light?"#475A74":"#CED6E2");arrow.Fill=ArrowBrush;
@@ -332,6 +335,7 @@ partial class PanelWindow:Window {
         stack.Children.Add(head);
         if(groups.Parent is ScrollViewer parent)parent.Content=null;
         stack.Children.Add(new Border{SnapsToDevicePixels=true,BorderBrush=SectionRule,
+            Visibility=empty?Visibility.Collapsed:Visibility.Visible,
             BorderThickness=cfg.Headless?new(0):new(0,1,0,0),
             Child=new ScrollViewer{Content=groups,FocusVisualStyle=(Style)menuStyles["RoundedFocus"],HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
                 VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});
@@ -355,50 +359,67 @@ partial class PanelWindow:Window {
         layers.Children.Add(frame);
         Content=layers;
         ApplyOpacity();
-        var menu=new ContextMenu{Background=Surface,Foreground=Ink,BorderBrush=Line,
+        syncPanelMenu();
+        Draw();
+        if(IsLoaded){Fit();ScheduleFit(measure:true,save:true);}
+    }
+
+    Action syncPanelMenu=null!;
+    void BuildPanelMenu(){
+        var menu=new ContextMenu{Background=menuSurface,Foreground=menuInk,BorderBrush=menuLine,
             Template=(ControlTemplate)menuStyles["PanelMenu"]};
         ConfigureText(menu);
-        menu.Language=Language;
-        menu.Resources["RowHover"]=ColorOf(cfg.Light?"#EBEEF3":"#34353B");
-        menu.Resources["Selected"]=ColorOf(cfg.Light?"#D5E7FF":"#324968");
-        menu.Resources["SelectedText"]=ColorOf(cfg.Light?"#164881":"#C8E0FF");
-        menu.Resources["Edge"]=Line;
+        menu.Language=System.Windows.Markup.XmlLanguage.GetLanguage(cfg.Language);
         void Divider()=>menu.Items.Add(new Separator{Template=(ControlTemplate)menuStyles["Rule"]});
         void Item(string label,Action run){
-            var item=MenuRow(Tr(label.TrimStart('✓',' ')));item.IsChecked=label.StartsWith("✓");item.Click+=(_,_)=>run();menu.Items.Add(item);
+            var item=MenuRow(Tr(label));item.Click+=(_,_)=>run();menu.Items.Add(item);
+        }
+        MenuItem Toggle(string label,Action change){
+            var item=MenuRow(Tr(label));
+            item.StaysOpenOnClick=true;
+            item.Click+=(_,_)=>{change();LayoutPanel();};
+            menu.Items.Add(item);
+            return item;
         }
         Item("지금 갱신",Reload);
         AddConnections(menu);
         Divider();
+        var layouts=new List<(MenuItem Item,LayoutMode Mode)>();
         void LayoutChoice(ItemCollection items,LayoutMode mode,string label){
             var choice=MenuRow(Tr(label));
-            choice.IsChecked=cfg.Mode==mode;
+            choice.StaysOpenOnClick=true;
             choice.Click+=(_,_)=>{cfg.Mode=mode;LayoutPanel();};
             items.Add(choice);
+            layouts.Add((choice,mode));
         }
         LayoutChoice(menu.Items,LayoutMode.Quiet,"조용한 모드");
         LayoutChoice(menu.Items,LayoutMode.Detail,"상세형");
-        var more=MenuRow(Tr("다른 레이아웃"));
-        more.Template=(ControlTemplate)menuStyles["LayoutDrawer"];
-        more.Background=Surface;
-        more.BorderBrush=Line;
+        var more=MenuDrawer(Tr("다른 레이아웃"));
         LayoutChoice(more.Items,LayoutMode.Compact,"축약형");
         LayoutChoice(more.Items,LayoutMode.Stacked,"두 줄");
         LayoutChoice(more.Items,LayoutMode.Divider,"장기 구분선");
         LayoutChoice(more.Items,LayoutMode.ResetBars,"갱신 바");
         menu.Items.Add(more);
-        Item(cfg.Wide?"세로 배치":"가로 배치",()=>{cfg.Wide=!cfg.Wide;LayoutPanel();});
+        var direction=Toggle("가로 배치",()=>cfg.Wide=!cfg.Wide);
         Divider();
-        Item((cfg.Headless?"✓ ":"")+"헤드리스",()=>{cfg.Headless=!cfg.Headless;LayoutPanel();});
+        var headless=Toggle("헤드리스",()=>cfg.Headless=!cfg.Headless);
         AddAppearance(menu);
-        Item(cfg.Light?"다크 모드":"라이트 모드",()=>{cfg.Light=!cfg.Light;LayoutPanel();});
-        Item((cfg.Pin?"✓ ":"")+"항상 위",()=>{cfg.Pin=!cfg.Pin;LayoutPanel();});
+        var theme=Toggle("라이트 모드",()=>cfg.Light=!cfg.Light);
+        var pin=Toggle("항상 위",()=>cfg.Pin=!cfg.Pin);
         Divider();
         AddLanguages(menu);
+        AddStartup(menu);
         UpdateTrayLanguage();
         Item("숨기기",Hide);Item("종료",Close);
-        ContextMenu=menu;Draw();
-        if(IsLoaded){Fit();ScheduleFit(measure:true,save:true);}
+        syncPanelMenu=()=>{
+            ApplyMenuTheme(menu);
+            foreach(var (item,mode) in layouts)item.IsChecked=cfg.Mode==mode;
+            direction.Header=Tr(cfg.Wide?"세로 배치":"가로 배치");
+            headless.IsChecked=cfg.Headless;
+            theme.Header=Tr(cfg.Light?"다크 모드":"라이트 모드");
+            pin.IsChecked=cfg.Pin;
+        };
+        ContextMenu=menu;
     }
     public PanelWindow(bool sample,Func<int,Task<Snapshot>>? provider=null,bool displayCheck=false){
         read=provider??Read;
@@ -407,7 +428,7 @@ partial class PanelWindow:Window {
             var saved=JsonSerializer.Deserialize<Settings>(File.ReadAllText(file),json);
             if(saved?.Cache?.Length==names.Length && double.IsFinite(saved.X) && double.IsFinite(saved.Y))cfg=saved;
         }catch(Exception ex) when(ex is JsonException or IOException or UnauthorizedAccessException){}
-        cfg.HiddenMask&=15;
+        cfg.HiddenMask&=ProviderMask;
         if(!Codes.Contains(cfg.Language))cfg.Language="en";
         cfg.Alpha=Math.Clamp(cfg.Alpha,25,100);
         if(cfg.PanelAlpha!=0)cfg.PanelAlpha=Math.Clamp(cfg.PanelAlpha,25,100);
@@ -424,6 +445,7 @@ partial class PanelWindow:Window {
         var menu=new Forms.ContextMenuStrip();
         menu.Items.Add("열기 / 숨기기",null,(_,_)=>Toggle());
         menu.Items.Add("지금 갱신",null,(_,_)=>Reload());
+        AddTrayStartup(menu);
         menu.Items.Add("종료",null,(_,_)=>Close());
         tray.ContextMenuStrip=menu;tray.DoubleClick+=(_,_)=>Toggle();tray.Visible=!sample;
         void Toggle(){if(IsVisible)Hide();else{Show();Fit();Activate();}}
@@ -437,6 +459,7 @@ partial class PanelWindow:Window {
             cfg.Cache[2]=new(Now,new[]{new Limit("Gemini 5h",48,Now+8500),new Limit("Gemini 주간",73,Now+320000),new Limit("Claude/GPT 5h",35,Now+10000),new Limit("Claude/GPT 주간",64,Now+340000)});
             cfg.Cache[3]=new(Now,new[]{new Limit("월간 전체",87,Now+1250000,30*86400),new Limit("Cursor",76,Now+1250000,30*86400),new Limit("외부 모델",92,Now+1250000,30*86400),new Limit("Grok Bot",65,Now+235000)});
         }
+        BuildPanelMenu();
         LayoutPanel();
         Loaded+=async (_,_)=>{
             Tick();Fit();ScheduleFit(measure:true);
@@ -459,6 +482,8 @@ partial class PanelWindow:Window {
                 cfg.Mode=LayoutMode.Quiet;LayoutPanel();Capture("quiet-headless");
                 cfg.PanelAlpha=50;cfg.UiAlpha=78;ApplyOpacity();Capture("quiet-translucent");
                 cfg.PanelAlpha=75;cfg.UiAlpha=100;ApplyOpacity();
+                BuildPanelMenu();
+                syncPanelMenu();
                 ContextMenu.IsOpen=true;
                 ContextMenu.UpdateLayout();
                 Capture("menu",ContextMenu);
@@ -507,6 +532,7 @@ partial class PanelWindow:Window {
         using var output=File.Create(name+".png");png.Save(output);
     }
     [STAThread] static void Main(string[] args){
+        InitializeDpi();
         if(args.Contains("--dpi-check")){CheckDisplays();return;}
         if(args.Contains("--ui-check")){CheckInteraction();return;}
         if(args.Contains("--preview")){new Application().Run(new PanelWindow(true));return;}

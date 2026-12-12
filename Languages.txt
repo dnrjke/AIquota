@@ -25,6 +25,8 @@ CLI 확인 필요|CLI 확인 필요|Check CLI|CLI を確認|检查 CLI|檢查 CL
 항상 위|항상 위|Always on top|常に手前に表示|始终置顶|永遠置頂|Siempre encima|Toujours au premier plan|Immer im Vordergrund|Sempre no topo|Поверх всех окон
 숨기기|숨기기|Hide|隠す|隐藏|隱藏|Ocultar|Masquer|Ausblenden|Ocultar|Скрыть
 열기 / 숨기기|열기 / 숨기기|Show / Hide|表示 / 非表示|显示 / 隐藏|顯示 / 隱藏|Mostrar / Ocultar|Afficher / Masquer|Anzeigen / Ausblenden|Mostrar / Ocultar|Показать / скрыть
+시작 프로그램|시작 프로그램|Start with Windows|Windows と一緒に起動|随 Windows 启动|隨 Windows 啟動|Iniciar con Windows|Démarrer avec Windows|Mit Windows starten|Iniciar com o Windows|Запускать вместе с Windows
+시작 프로그램 설정 실패|시작 프로그램 설정을 변경하지 못했습니다.|Could not change the startup setting.|自動起動の設定を変更できませんでした。|无法更改启动设置。|無法變更啟動設定。|No se pudo cambiar la configuración de inicio.|Impossible de modifier le démarrage automatique.|Die Autostart-Einstellung konnte nicht geändert werden.|Não foi possível alterar a configuração de inicialização.|Не удалось изменить настройку автозапуска.
 종료|종료|Exit|終了|退出|結束|Salir|Quitter|Beenden|Sair|Выход
 5시간|5시간|5h|5時間|5小时|5 小時|5 h|5 h|5 Std.|5 h|5 ч
 주간|주간|Weekly|週間|每周|每週|Semanal|Semaine|Woche|Semanal|Неделя

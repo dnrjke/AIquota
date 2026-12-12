@@ -42,21 +42,19 @@ partial class PanelWindow {
     void SetLanguage(string code){
         if(cfg.Language==code)return;
         cfg.Language=code;
+        BuildPanelMenu();
         LayoutPanel();
     }
 
     void AddLanguages(ContextMenu menu){
         var header=new DockPanel{LastChildFill=false};
-        header.Children.Add(Label(Tr("언어"),Ink));
-        var current=Label(Tr("name"),Muted);
+        header.Children.Add(Label(Tr("언어"),menuInk));
+        var current=Label(Tr("name"),menuMuted);
         current.Margin=new Thickness(14,0,0,0);
         DockPanel.SetDock(current,Dock.Right);
         header.Children.Add(current);
-        var languages=MenuRow(header);
+        var languages=MenuDrawer(header);
         languages.Tag="language";
-        languages.Template=(ControlTemplate)menuStyles["LayoutDrawer"];
-        languages.Background=Surface;
-        languages.BorderBrush=Line;
         System.Windows.Automation.AutomationProperties.SetName(languages,Tr("언어")+" "+Tr("name"));
         foreach(var code in Codes.OrderBy(code=>code=="en"?0:1)){
             var choice=MenuRow(Strings["name"][Array.IndexOf(Codes,code)]);
@@ -72,6 +70,7 @@ partial class PanelWindow {
         if(tray.ContextMenuStrip is not { } menu)return;
         menu.Items[0].Text=Tr("열기 / 숨기기");
         menu.Items[1].Text=Tr("지금 갱신");
-        menu.Items[2].Text=Tr("종료");
+        menu.Items[2].Text=Tr("시작 프로그램");
+        menu.Items[3].Text=Tr("종료");
     }
 }

@@ -20,6 +20,8 @@ English is the default. AIquota also supports Korean, Japanese, Simplified Chine
 
 Drag the header to move the panel. With **Hide header** enabled, drag a bar or blank area. The widget stays out of Alt+Tab and the taskbar. Double-click the Q icon in the Windows notification area to show or hide it. To quit, choose **Exit** from either menu.
 
+Enable **Start with Windows** in either right-click menu to launch AIquota when you sign in. The panel menu stays open while you adjust the layout, direction, header, theme, or always-on-top setting. Changing **Start with Windows** keeps either menu open.
+
 ## Read the bars
 
 Colored bars show **quota left**. Thin colored bars identify weekly limits and the Cursor monthly total. Hover over a compact bar for the exact percentage and reset time when available.
@@ -47,6 +49,7 @@ Right-click the widget, open **Connections** and select a provider. Each entry s
 
 - After installing a CLI or changing PATH, exit AIquota from the tray and reopen it. Choose **Reconnect and test** to read the current session for just that provider. Sign-in takes place in the provider's own app.
 - Clear **Show on panel and refresh automatically** to hide a service and skip it during scheduled refreshes and **Refresh now**. Re-enable it from **Connections**. Testing a hidden provider explicitly still works.
+- If you hide every service, the panel shows an **AIquota** header with a **Connections** button. Your header preference takes effect again as soon as you re-enable a service.
 - **Copy diagnostics** copies the app version, Windows build, provider ID and status code. It excludes usernames, local paths, raw errors, credentials and quota values.
 - If a country, organization or subscription restricts access, verify availability with the provider. Changing the display language does not change eligibility.
 
@@ -59,7 +62,7 @@ Right-click the widget, open **Connections** and select a provider. Each entry s
 | Antigravity | [Antigravity CLI](https://antigravity.google/docs/cli-getting-started) 1.5.22 or later. Sign in with Google via `agy` and verify with `agy usage`. Gemini API keys do not support this command. | 1 minute |
 | Cursor | [Cursor desktop](https://cursor.com/download) signed in with the default local profile | 1 minute |
 
-Choose **Refresh now** from the right-click menu or click the refresh arrow when the header is visible to request all providers. The ring tracks the one-minute refresh cycle. Provider rate limits still apply. During an outage, the widget can show the last successful reading with its observation time.
+Choose **Refresh now** from the right-click menu or click the refresh arrow to refresh the visible providers. The ring tracks the one-minute refresh cycle. Provider rate limits still apply. During an outage, the widget can show the last successful reading with its observation time.
 
 Available limits depend on your plan. Compact Cursor views prioritize Cursor and external models. Use **Detailed** to see a separate Grok Bot allowance when available. Unified plans may report one shared weekly limit.
 
@@ -76,10 +79,11 @@ On Windows x64 with the .NET 9 SDK, run these commands in PowerShell from the re
 ```powershell
 dotnet build -c Release
 dotnet .\bin\Release\net9.0-windows\AIquota.dll --ui-check
+dotnet .\bin\Release\net9.0-windows\AIquota.dll --dpi-check
 .\bin\Release\net9.0-windows\AIquota.exe
 ```
 
-`--ui-check` uses simulated readings. `--preview` writes sample PNGs to the current directory. `--check` tests all four providers independently of the panel visibility settings. To test one, pass `claude`, `codex`, `antigravity` or `cursor`. The exit code is 0 if every requested check succeeds, 1 if any provider fails, or 2 for an invalid provider. The portable executable is a Windows GUI application. Pipe output to read it in PowerShell.
+`--ui-check` uses simulated readings. `--dpi-check` checks panel sizing as it moves between displays, reappears after hiding, and reopens at a saved position. `--preview` writes sample PNGs to the current directory. `--check` tests all four providers independently of the panel visibility settings. To test one, pass `claude`, `codex`, `antigravity` or `cursor`. The exit code is 0 if every requested check succeeds, 1 if any provider fails, or 2 for an invalid provider. The portable executable is a Windows GUI application. Pipe output to read it in PowerShell.
 
 ```powershell
 .\AIquota.exe --check codex | Out-Host

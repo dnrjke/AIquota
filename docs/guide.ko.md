@@ -4,6 +4,8 @@
 
 Windows x64용 배포 ZIP을 풀고 AIquota.exe를 실행한다. 기본 언어는 영어다. 패널 우클릭 메뉴에서 **Language** 하위 메뉴를 열고 **한국어**를 선택하면 언어가 변경되고 다음 실행에도 유지된다. 트레이 메뉴에도 같은 설정이 적용된다.
 
+패널 또는 트레이의 우클릭 메뉴에서 **시작 프로그램**을 켜면 Windows 로그인 시 AIquota가 자동으로 실행된다. 패널에서 레이아웃, 방향, 헤드리스, 테마, 항상 위를 변경하거나 두 메뉴에서 시작 프로그램을 변경하면 메뉴가 열린 상태로 유지된다.
+
 ## 소스에서 빌드
 
 Windows x64와 .NET 9 Desktop Runtime 환경에서 bin\Release\net9.0-windows\AIquota.exe를 실행한다. 배포 시 같은 폴더의 DLL과 JSON도 함께 둔다. 빌드 명령은 `dotnet build -c Release`다. .NET 9 SDK가 필요하다.
@@ -26,6 +28,7 @@ Windows x64와 .NET 9 Desktop Runtime 환경에서 bin\Release\net9.0-windows\AI
 
 - 다시 연결 및 테스트는 해당 서비스의 현재 로그인으로 재조회한다. 요청 제한 중에는 대기한다.
 - 패널에 표시하고 자동 조회를 해제하면 자동·전체 갱신에서 제외된다. 숨긴 서비스도 연결 관리에서 직접 테스트하거나 다시 켤 수 있다.
+- 모든 서비스를 숨기면 패널에 **AIquota** 제목과 **연결 관리** 버튼이 있는 헤더가 표시된다. 서비스를 하나라도 다시 켜면 기존 헤드리스 설정이 적용된다.
 - 진단 결과 복사는 버전, Windows 빌드, 서비스명, 상태 코드만 복사한다.
 - PowerShell에서 `.\AIquota.exe --check codex | Out-Host`로 개별 조회한다. 서비스 인자는 claude, codex, antigravity, cursor 중 하나이며 생략하면 숨김 여부와 관계없이 전체 검사한다. 종료 코드 0은 모두 성공, 1은 하나 이상 실패, 2는 잘못된 인자다.
 - `--preview`로 예시 화면을 생성한다.
@@ -34,7 +37,7 @@ Windows x64와 .NET 9 Desktop Runtime 환경에서 bin\Release\net9.0-windows\AI
 
 서비스와 모델 그룹에는 작은 벡터 기호를 표시한다. 갱신 중에는 고정된 점 세 개가 화살표를 대신한다. 조회는 작업 스레드에서 수행하고, 드래그 중 수신한 결과는 이동이 끝난 뒤 표시한다. 설정 파일은 임시 파일에 쓴 뒤 교체한다.
 
-빌드 폴더에서 dotnet AIquota.dll --ui-check 를 실행하면 모의 조회 중 배치 변경, 창 좌표 이동, 중복 요청 방지, 결과 반영을 검사한다. --preview 는 조회 중 예시 loading.png도 생성한다.
+빌드 폴더에서 `dotnet AIquota.dll --ui-check`를 실행하면 모의 조회 중 배치 변경, 창 좌표 이동, 중복 요청 방지, 결과 반영을 검사한다. `dotnet AIquota.dll --dpi-check`는 모니터 간 이동, 숨겼다가 표시, 저장 위치에서 다시 열 때 창 크기를 검사한다. `--preview`는 조회 중 예시 loading.png도 생성한다.
 
 ## 레이아웃 선택
 

@@ -33,7 +33,21 @@ partial class PanelWindow {
     }
 
     readonly ResourceDictionary menuStyles=new(){Source=new Uri("/AIquota;component/Menu.xaml",UriKind.Relative)};
-    MenuItem MenuRow(object header)=>new(){Header=header,Foreground=Ink,Template=(ControlTemplate)menuStyles["Row"]};
+    readonly SolidColorBrush menuInk=new(),menuMuted=new(),menuSurface=new(),menuLine=new();
+    MenuItem MenuRow(object header)=>new(){Header=header,Foreground=menuInk,Template=(ControlTemplate)menuStyles["Row"]};
+    MenuItem MenuDrawer(object header)=>new(){Header=header,Foreground=menuInk,Background=menuSurface,BorderBrush=menuLine,
+        Template=(ControlTemplate)menuStyles["LayoutDrawer"]};
+
+    void ApplyMenuTheme(ContextMenu menu){
+        menuInk.Color=((SolidColorBrush)Ink).Color;
+        menuMuted.Color=((SolidColorBrush)Muted).Color;
+        menuSurface.Color=((SolidColorBrush)Surface).Color;
+        menuLine.Color=((SolidColorBrush)Line).Color;
+        menu.Resources["RowHover"]=ColorOf(cfg.Light?"#EBEEF3":"#34353B");
+        menu.Resources["Selected"]=ColorOf(cfg.Light?"#D5E7FF":"#324968");
+        menu.Resources["SelectedText"]=ColorOf(cfg.Light?"#164881":"#C8E0FF");
+        menu.Resources["Edge"]=Line;
+    }
 
     int PanelValue=>cfg.PanelAlpha==0?cfg.Alpha:cfg.PanelAlpha;
 
@@ -41,9 +55,9 @@ partial class PanelWindow {
         bool dirty=false,updating=false;
         (MenuItem Item,TextBlock Title,Slider Slider,StackPanel Row) AddSlider(string name,int initial,Action<int> change){
             var row=new StackPanel{Orientation=Orientation.Horizontal};
-            var title=Label(Tr(name),Ink);
+            var title=Label(Tr(name),menuInk);
             title.Width=cfg.Language switch {"ko" or "ja" or "zh-CN" or "zh-TW"=>64,"ru"=>105,_=>80};
-            var value=Label($"{initial}%",Ink,11);
+            var value=Label($"{initial}%",menuInk,11);
             value.Width=36;
             value.TextAlignment=TextAlignment.Right;
             var slider=new Slider{Minimum=25,Maximum=100,TickFrequency=1,IsSnapToTickEnabled=true,
@@ -71,7 +85,7 @@ partial class PanelWindow {
         });
         var ui=AddSlider("내부 UI",cfg.UiAlpha,v=>cfg.UiAlpha=v);
         var badge=new System.Windows.Controls.Primitives.ToggleButton{
-            Content=Tr("세부"),IsChecked=cfg.SeparateOpacity,Foreground=Muted,Background=Line,
+            Content=Tr("세부"),IsChecked=cfg.SeparateOpacity,Foreground=menuMuted,Background=menuLine,
             Template=(ControlTemplate)menuStyles["Badge"],Margin=new Thickness(10,0,0,0),
             ToolTip=Tr("분리 설명")
         };

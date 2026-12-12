@@ -71,7 +71,8 @@ partial class PanelWindow {
                 var option=System.Linq.Enumerable.Single(System.Linq.Enumerable.OfType<System.Windows.Controls.MenuItem>(picker.Items),m=>m.Language.IetfLanguageTag==code.ToLowerInvariant());
                 option.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent,option));
                 var roundTrip=System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(w.cfg,json),json)!;
-                if(roundTrip.Language!=code || w.tray.ContextMenuStrip!.Items[2].Text!=w.Tr("종료") || w.cfg.Mode!=LayoutMode.Quiet)
+                if(roundTrip.Language!=code || w.tray.ContextMenuStrip!.Items[2].Text!=w.Tr("시작 프로그램") ||
+                    w.tray.ContextMenuStrip.Items[3].Text!=w.Tr("종료") || w.cfg.Mode!=LayoutMode.Quiet)
                     throw new InvalidDataException("Language switch: "+code);
                 for(int index=0;index<4;index++){
                     if(w.Tr("setup"+index)=="setup"+index)throw new InvalidDataException("Setup text");
@@ -152,6 +153,34 @@ partial class PanelWindow {
             if(w.frame.Opacity!=.4 || w.frame.Child.Opacity!=1)throw new InvalidDataException("Global opacity");
             peer.Toggle();
             if(w.frame.Child.Opacity!=.8 || w.panelFill.Opacity!=.65)throw new InvalidDataException("Restored opacity");
+            var openMenu=w.ContextMenu;
+            async System.Threading.Tasks.Task InvokeSetting(string key){
+                var item=System.Linq.Enumerable.Single(System.Linq.Enumerable.OfType<System.Windows.Controls.MenuItem>(openMenu.Items),
+                    item=>item.Header is string header && header==w.Tr(key));
+                var invoke=(System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.MenuItemAutomationPeer(item);
+                invoke.Invoke();
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+                if(!item.StaysOpenOnClick || w.ContextMenu!=openMenu || !openMenu.IsOpen)
+                    throw new InvalidDataException("Menu closed after setting: "+key);
+            }
+            await InvokeSetting("항상 위");
+            if(!w.Topmost || !System.Linq.Enumerable.Any(System.Linq.Enumerable.OfType<System.Windows.Controls.MenuItem>(openMenu.Items),
+                item=>item.Header is string header && header==w.Tr("항상 위") && item.IsChecked))
+                throw new InvalidDataException("Pin check state");
+            await InvokeSetting("항상 위");
+            await InvokeSetting("라이트 모드");
+            if(!w.cfg.Light || w.menuSurface.Color!=((System.Windows.Media.SolidColorBrush)w.Surface).Color)
+                throw new InvalidDataException("Live menu theme");
+            await InvokeSetting("다크 모드");
+            bool wasWide=w.cfg.Wide;
+            await InvokeSetting(wasWide?"세로 배치":"가로 배치");
+            if(w.cfg.Wide==wasWide)throw new InvalidDataException("Layout direction menu toggle");
+            await InvokeSetting(wasWide?"가로 배치":"세로 배치");
+            await InvokeSetting("헤드리스");
+            if(w.cfg.Headless)throw new InvalidDataException("Header menu toggle");
+            await InvokeSetting("헤드리스");
+            if(w.frame.Child.Opacity!=.8 || w.panelFill.Opacity!=.65 || !badge.IsVisible)
+                throw new InvalidDataException("Opacity controls changed during menu toggles");
             w.ContextMenu.IsOpen=false;
             var rule=w.SectionRule.Color;
             double coverage=rule.A/255d*w.frame.Child.Opacity;
@@ -214,10 +243,36 @@ partial class PanelWindow {
             w.retry[2]=Sources.Now+60;
             await w.TestService(2);
             if(calls!=19)throw new InvalidDataException("Rate-limited reconnect");
+            w.cfg.Headless=true;
+            w.LayoutPanel();
             for(int i=0;i<4;i++)w.SetHidden(i,true);
-            if(w.groups.Children.Count!=5)throw new InvalidDataException("No restore affordance");
+            var stack=(System.Windows.Controls.DockPanel)w.frame.Child;
+            var head=(System.Windows.Controls.DockPanel)stack.Children[0];
+            var restore=System.Linq.Enumerable.Single(System.Linq.Enumerable.OfType<System.Windows.Controls.Button>(head.Children));
+            if(!w.cfg.Headless || !restore.IsVisible || !w.IsVisible || w.groups.IsVisible || w.refresh.IsVisible ||
+                !Equals(restore.Content,w.Tr("connections")))
+                throw new InvalidDataException("All services hidden in headless mode");
+            var openConnections=(System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(restore);
+            openConnections.Invoke();
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+            var connectionMenu=System.Linq.Enumerable.Single(System.Linq.Enumerable.OfType<System.Windows.Controls.MenuItem>(w.ContextMenu.Items),
+                item=>item.Tag as string=="connections");
+            if(!w.ContextMenu.IsOpen || !connectionMenu.IsSubmenuOpen)
+                throw new InvalidDataException("Recovery header should open the connections submenu");
+            w.ContextMenu.IsOpen=false;
             await Cycle(19,true);
+            w.SetHidden(0,false);
+            if(!w.cfg.Headless || restore.IsVisible || w.refresh.IsVisible || !w.groups.Children[0].IsVisible)
+                throw new InvalidDataException("Restore headless mode when a service returns");
+            w.SetHidden(0,true);
+            w.cfg.Headless=false;
+            w.LayoutPanel();
+            if(!w.AllServicesHidden || w.groups.IsVisible || w.refresh.IsVisible ||
+                !((System.Windows.Controls.DockPanel)w.frame.Child).Children[0].IsVisible)
+                throw new InvalidDataException("All services hidden with header enabled");
             for(int i=0;i<4;i++)w.SetHidden(i,false);
+            if(w.cfg.Headless || !w.refresh.IsVisible || !w.groups.IsVisible)
+                throw new InvalidDataException("Restore regular header when a service returns");
             if(Sources.Diagnose(new System.ComponentModel.Win32Exception(2))!=ConnectionState.MissingCli ||
                 Sources.Diagnose(new LoginRequired())!=ConnectionState.SignIn ||
                 Sources.Diagnose(new MissingProfile())!=ConnectionState.MissingProfile ||
