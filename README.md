@@ -2,7 +2,7 @@
 
 A small Windows desktop widget for tracking remaining quotas and reset times across **Claude Code, Codex, Antigravity, and Cursor**.
 
-[Releases](https://github.com/dnrjke/AIquota/releases) · [한국어 가이드](docs/guide.ko.md) · [MIT license](LICENSE)
+[Download for Windows](https://github.com/dnrjke/AIquota/releases) · [한국어 가이드](docs/guide.ko.md) · [MIT license](LICENSE)
 
 | Quiet reset bars | Detailed | Display settings |
 | :---: | :---: | :---: |
