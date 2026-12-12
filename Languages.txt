@@ -1,0 +1,86 @@
+﻿key|ko|en|ja|zh-CN|zh-TW|es|fr|de|pt-BR|ru
+name|한국어|English|日本語|简体中文|繁體中文|Español|Français|Deutsch|Português (Brasil)|Русский
+언어|언어|Language|言語|语言|語言|Idioma|Langue|Sprache|Idioma|Язык
+지금 갱신|지금 갱신|Refresh now|今すぐ更新|立即刷新|立即重新整理|Actualizar ahora|Actualiser|Jetzt aktualisieren|Atualizar agora|Обновить
+조회 중|조회 중|Refreshing|更新中|刷新中|更新中|Actualizando|Actualisation|Aktualisierung|Atualizando|Обновление
+로그인 필요|로그인 필요|Sign in required|ログインが必要|请登录|請登入|Inicia sesión|Connexion requise|Anmelden|Faça login|Нужен вход
+연결 실패|연결 실패|Offline|接続失敗|连接失败|連線失敗|Sin conexión|Hors ligne|Offline|Sem conexão|Нет связи
+시간 초과|시간 초과|Timed out|時間切れ|超时|逾時|Tiempo agotado|Délai dépassé|Zeitüberschreitung|Tempo esgotado|Время истекло
+CLI 확인 필요|CLI 확인 필요|Check CLI|CLI を確認|检查 CLI|檢查 CLI|Revisa la CLI|Vérifier la CLI|CLI prüfen|Verifique a CLI|Проверьте CLI
+조회 불가|조회 불가|Unavailable|取得不可|无法获取|無法取得|No disponible|Indisponible|Nicht verfügbar|Indisponível|Недоступно
+재시도 대기|재시도 대기|Retry pending|再試行待ち|等待重试|等待重試|En espera|En attente|Warte auf Abruf|Aguardando|Ожидание
+리셋 경과|리셋 경과|Reset due|リセット済み|已到期|已到期|Reinicio|À renouveler|Reset fällig|Reinício|Сброс
+상세형|상세형|Detailed|詳細|详细|詳細|Detallado|Détaillé|Detailliert|Detalhado|Подробный
+축약형|축약형|Compact|コンパクト|紧凑|精簡|Compacto|Compact|Kompakt|Compacto|Компактный
+조용한 모드|조용한 모드|Quiet|シンプル|简约|簡約|Minimalista|Minimaliste|Minimal|Minimalista|Минимализм
+다른 레이아웃|다른 레이아웃|More layouts|その他のレイアウト|更多布局|更多版面配置|Más diseños|Autres dispositions|Weitere Ansichten|Mais layouts|Другие виды
+두 줄|두 줄|Stacked|2 段|双行|雙列|Dos filas|Deux lignes|Zweizeilig|Duas linhas|Две строки
+장기 구분선|장기 구분선|Divider|長期枠を区切り線に表示|长期额度分隔线|長期額度分隔線|Separador|Séparateur|Trennlinie|Divisor|Разделитель
+갱신 바|갱신 바|Reset bars|リセットバー|重置进度条|重設進度條|Barras de reinicio|Barres de réinitialisation|Reset-Balken|Barras de renovação|Шкалы сброса
+가로 배치|가로 배치|Switch to horizontal|横に並べる|横向排列|橫向排列|Disposición horizontal|Disposition horizontale|Horizontal anordnen|Disposição horizontal|По горизонтали
+세로 배치|세로 배치|Switch to vertical|縦に並べる|纵向排列|直向排列|Disposición vertical|Disposition verticale|Vertikal anordnen|Disposição vertical|По вертикали
+헤드리스|헤드리스|Hide header|ヘッダーを隠す|隐藏标题栏|隱藏標題列|Ocultar encabezado|Masquer l’en-tête|Kopfzeile ausblenden|Ocultar cabeçalho|Скрыть заголовок
+다크 모드|다크 모드|Dark mode|ダークモード|深色模式|深色模式|Modo oscuro|Mode sombre|Dunkler Modus|Modo escuro|Тёмная тема
+라이트 모드|라이트 모드|Light mode|ライトモード|浅色模式|淺色模式|Modo claro|Mode clair|Heller Modus|Modo claro|Светлая тема
+항상 위|항상 위|Always on top|常に手前に表示|始终置顶|永遠置頂|Siempre encima|Toujours au premier plan|Immer im Vordergrund|Sempre no topo|Поверх всех окон
+숨기기|숨기기|Hide|隠す|隐藏|隱藏|Ocultar|Masquer|Ausblenden|Ocultar|Скрыть
+열기 / 숨기기|열기 / 숨기기|Show / Hide|表示 / 非表示|显示 / 隐藏|顯示 / 隱藏|Mostrar / Ocultar|Afficher / Masquer|Anzeigen / Ausblenden|Mostrar / Ocultar|Показать / скрыть
+종료|종료|Exit|終了|退出|結束|Salir|Quitter|Beenden|Sair|Выход
+5시간|5시간|5h|5時間|5小时|5 小時|5 h|5 h|5 Std.|5 h|5 ч
+주간|주간|Weekly|週間|每周|每週|Semanal|Semaine|Woche|Semanal|Неделя
+월간|월간|Monthly|月間|每月|每月|Mensual|Mois|Monat|Mensal|Месяц
+월간 전체|월간 전체|Total|月間合計|月度总计|每月總計|Total|Total|Gesamt|Total|Всего
+외부 모델|외부 모델|External|外部|外部模型|外部模型|Externos|Externes|Extern|Externos|Внешние
+Grok 체험|Grok 체험|Grok trial|Grok 体験版|Grok 试用|Grok 試用|Prueba Grok|Essai Grok|Grok-Test|Teste Grok|Проба Grok
+통합 주간|통합 주간|Shared|共通枠|共享|共用|Común|Partagé|Geteilt|Conjunto|Общий
+투명도|투명도|Opacity|不透明度|不透明度|不透明度|Opacidad|Opacité|Deckkraft|Opacidade|Непрозрачность
+세부|세부|Split|個別|分开|分開|Separar|Séparer|Getrennt|Separar|Раздельно
+배경|배경|Background|背景|背景|背景|Fondo|Fond|Hintergrund|Fundo|Фон
+내부 UI|내부 UI|Content|コンテンツ|内容|內容|Contenido|Contenu|Inhalt|Conteúdo|Элементы
+상세형에서 확인|상세형에서 확인|See Detailed|詳細を参照|查看详情|查看詳細|Ver detalles|Voir détails|Details|Ver detalhes|Подробнее
+서비스 열기|서비스 열기|Open service|サービスを開く|打开服务|開啟服務|Abrir servicio|Ouvrir le service|Dienst öffnen|Abrir serviço|Открыть сервис
+리셋|리셋|Resets|リセット|重置时间|重設時間|Reinicio|Réinitialisation|Zurücksetzung|Renovação|Сброс
+남은 시간|남은 시간|Time left|残り時間|剩余时间|剩餘時間|Tiempo restante|Temps restant|Restzeit|Tempo restante|Осталось времени
+경과 시간|경과 시간|Elapsed time|経過時間|已用时间|經過時間|Tiempo transcurrido|Temps écoulé|Verstrichene Zeit|Tempo decorrido|Прошло времени
+잔여량|잔여량|Quota left|残りの枠|剩余额度|剩餘額度|Cuota restante|Quota restant|Restkontingent|Cota restante|Остаток квоты
+상단|위|Top|上|上方|上方|Arriba|Haut|Oben|Acima|Вверху
+하단|아래|Bottom|下|下方|下方|Abajo|Bas|Unten|Abaixo|Внизу
+분리 설명|배경과 내부 UI의 투명도를 따로 조절합니다.|Adjust background and content opacity separately.|背景とコンテンツの不透明度を個別に調整します。|分别调整背景和内容的不透明度。|分別調整背景與內容的不透明度。|Ajusta por separado la opacidad del fondo y del contenido.|Réglez séparément l’opacité du fond et du contenu.|Deckkraft von Hintergrund und Inhalt getrennt anpassen.|Ajuste a opacidade do fundo e do conteúdo separadamente.|Настройте непрозрачность фона и элементов отдельно.
+남음 형식|{0}% 남음|{0}% left|残り {0}%|剩余 {0}%|剩餘 {0}%|Queda {0}%|{0} % restants|{0} % übrig|Restam {0}%|Осталось {0}%
+대기 형식|조회 제한 {0}초|Retry in {0}s|{0}秒後に再試行|{0}秒后重试|{0} 秒後重試|Reintento en {0}s|Réessai dans {0}s|Erneut in {0}s|Repetir em {0}s|Повтор через {0}с
+시간 형식|{0}일 {1}시간|{0}d {1}h|{0}日 {1}時間|{0}天 {1}小时|{0}天 {1}時|{0}d {1}h|{0}j {1}h|{0}T {1}h|{0}d {1}h|{0}д {1}ч
+분 단위|분|min|分|分钟|分鐘|min|min|Min.|min|мин
+일주일|주간|7d|7日|7天|7天|7d|7j|7T|7d|7д
+connections|연결 관리|Connections|接続管理|连接管理|連線管理|Conexiones|Connexions|Verbindungen|Conexões|Подключения
+hidden|숨김|Hidden|非表示|已隐藏|已隱藏|Oculto|Masqué|Ausgeblendet|Oculto|Скрыто
+Unchecked|확인 전|Not checked|未確認|未检查|未檢查|Sin comprobar|Non vérifié|Ungeprüft|Não testado|Нет проверки
+Connected|연결됨|Connected|接続済み|已连接|已連線|Conectado|Connecté|Verbunden|Conectado|Подключено
+MissingCli|CLI 없음|CLI not found|CLI なし|找不到 CLI|找不到 CLI|Falta CLI|CLI introuvable|CLI fehlt|CLI ausente|Нет CLI
+MissingProfile|프로필 없음|No local profile|プロファイルなし|无本地配置|無本機設定檔|Sin perfil|Profil absent|Kein Profil|Sem perfil|Нет профиля
+AccessDenied|접근 거부|Access denied|アクセス拒否|拒绝访问|拒絕存取|Acceso denegado|Accès refusé|Zugriff verweigert|Acesso negado|Доступ запрещён
+ServerError|서비스 오류|Service error|サービスエラー|服务错误|服務錯誤|Error de servicio|Erreur du service|Dienstfehler|Erro no serviço|Ошибка сервиса
+Unsupported|응답 확인 필요|No usable quota|上限情報なし|无可用额度信息|無可用額度資訊|Sin datos de cuota|Quota indisponible|Keine Kontingentdaten|Sem dados de cota|Нет данных о квоте
+LocalError|로컬 읽기 실패|Local read failed|読み取り失敗|读取失败|讀取失敗|Error de lectura|Échec de lecture|Lesefehler|Falha de leitura|Ошибка чтения
+setup|설치 및 로그인|Setup and sign-in|設定とログイン|安装和登录|安裝及登入|Instalación e inicio de sesión|Installation et connexion|Installation und Anmeldung|Instalação e login|Установка и вход
+test|다시 연결 및 테스트|Reconnect and test|再接続してテスト|重新连接并测试|重新連線並測試|Reconectar y probar|Reconnecter et tester|Neu verbinden und testen|Reconectar e testar|Проверить подключение
+install|공식 설치 안내|Official setup guide|公式の導入手順|官方安装指南|官方安裝指南|Guía oficial|Guide officiel|Offizielle Anleitung|Guia oficial|Руководство
+copy|진단 결과 복사|Copy diagnostics|診断結果をコピー|复制诊断结果|複製診斷結果|Copiar diagnóstico|Copier le diagnostic|Diagnose kopieren|Copiar diagnóstico|Копировать отчёт
+copied|계정 정보 없는 진단 결과를 복사했습니다.|Diagnostics copied without account data.|アカウント情報を除いてコピーしました。|已复制，不含账户信息。|已複製，不含帳戶資訊。|Copiado sin datos de la cuenta.|Copié sans données de compte.|Ohne Kontodaten kopiert.|Copiado sem dados da conta.|Скопировано без данных аккаунта.
+copyFailed|클립보드를 사용할 수 없습니다. 다시 시도하세요.|Clipboard unavailable. Try again.|コピーできません。再試行してください。|剪贴板不可用，请重试。|剪貼簿無法使用，請重試。|Portapapeles no disponible. Reintenta.|Presse-papiers indisponible. Réessayez.|Zwischenablage belegt. Erneut versuchen.|Área de transferência indisponível. Tente novamente.|Буфер обмена занят. Повторите попытку.
+enabled|패널에 표시하고 자동 조회|Show on panel and refresh automatically|表示して自動更新|显示并自动刷新|顯示並自動更新|Mostrar y actualizar automáticamente|Afficher et actualiser automatiquement|Anzeigen und automatisch aktualisieren|Mostrar e atualizar automaticamente|Показывать и обновлять автоматически
+lastReading|마지막 수신|Last reading|最終取得|上次读取|上次讀取|Última lectura|Dernière lecture|Letzter Abruf|Última leitura|Последние данные
+okHelp|한도 정보를 받았습니다.|Quota data received.|使用枠を取得しました。|已获取额度信息。|已取得額度資訊。|Cuota recibida.|Quota reçu.|Kontingent abgerufen.|Dados da cota recebidos.|Данные о квоте получены.
+loginHelp|아래 절차로 원래 앱에서 로그인한 뒤 다시 연결하세요.|Sign in through the original app as described below, then reconnect.|下の手順で元のアプリにログインし、再接続してください。|按照下方说明在原应用登录后重新连接。|依下方說明登入原應用程式後重新連線。|Inicia sesión en la aplicación como se indica abajo y vuelve a conectar.|Connectez-vous dans l’application comme indiqué ci-dessous, puis reconnectez-vous.|Wie unten beschrieben in der App anmelden und neu verbinden.|Entre no aplicativo conforme indicado abaixo e reconecte.|Войдите в исходное приложение по инструкции ниже и повторите проверку.
+cliHelp|CLI 설치 후 PATH에 추가하고 AIquota를 종료한 뒤 다시 실행하세요.|Install the CLI, add it to PATH, then quit and reopen AIquota.|CLI をインストールし PATH に追加して AIquota を再起動してください。|安装 CLI 并加入 PATH，然后重启 AIquota。|安裝 CLI 並加入 PATH，然後重新啟動 AIquota。|Instala la CLI, añádela al PATH y reinicia AIquota.|Installez la CLI, ajoutez-la au PATH et redémarrez AIquota.|CLI installieren, zum PATH hinzufügen und AIquota neu starten.|Instale a CLI, adicione ao PATH e reinicie o AIquota.|Установите CLI, добавьте в PATH и перезапустите AIquota.
+networkHelp|인터넷과 프록시 설정을 확인하고 원래 앱에서 접속한 뒤 다시 시도하세요.|Check your connection and proxy. Try the provider app, then retry.|回線とプロキシを確認し、元のアプリで接続してから再試行してください。|检查网络和代理，确认原应用可连接后重试。|檢查網路及代理設定，確認原應用程式能連線後重試。|Revisa la conexión y el proxy. Prueba la aplicación y reintenta.|Vérifiez le réseau et le proxy. Testez l’application puis réessayez.|Netzwerk und Proxy prüfen. App testen und erneut versuchen.|Verifique a rede e o proxy. Teste o aplicativo e tente novamente.|Проверьте сеть и прокси. Проверьте доступ в приложении и повторите попытку.
+serverHelp|서비스 응답 오류입니다. 공식 사용량 페이지를 확인하고 나중에 재시도하세요.|Check usage in the provider app and try again later.|公式アプリの使用量を確認し、後で再試行してください。|请在官方应用中查看用量，稍后重试。|請在官方應用程式查看用量，稍後再試。|Comprueba el uso en la aplicación y reintenta más tarde.|Vérifiez la consommation dans l’application et réessayez plus tard.|Nutzung in der App prüfen und später erneut versuchen.|Confira o uso no aplicativo e tente mais tarde.|Проверьте расход в приложении и повторите позже.
+rateHelp|조회 요청이 제한됐습니다. 대기 시간이 끝나면 다시 시도하세요.|Requests were rate limited. Retry after the wait ends.|リクエスト制限です。待機時間後に再試行してください。|请求受限，请在倒计时结束后重试。|請求受限，請於倒數結束後重試。|Solicitudes limitadas. Espera antes de reintentar.|Requêtes limitées. Réessayez après le délai.|Anfragelimit erreicht. Wartezeit abwarten.|Limite de solicitações. Aguarde antes de tentar novamente.|Запросы ограничены. Дождитесь конца отсчёта.
+fileHelp|원래 앱을 다시 열어 로그인 상태를 확인하세요. 같은 Windows 사용자로 실행해야 합니다.|Reopen the provider app and check sign-in. Run both apps as the same Windows user.|元のアプリでログインを確認し、同じ Windows ユーザーで実行してください。|重新打开应用检查登录状态，使用同一 Windows 用户。|重開應用程式並確認登入狀態，使用相同的 Windows 帳戶。|Abre la aplicación y comprueba la sesión. Usa la misma cuenta de Windows.|Rouvrez l’application et vérifiez la connexion. Utilisez le même compte Windows.|App erneut öffnen und Anmeldung prüfen. Dasselbe Windows-Konto verwenden.|Reabra o aplicativo e confira o login. Use a mesma conta do Windows.|Проверьте вход в приложение. Используйте одну учётную запись Windows.
+accessHelp|계정·지역·조직의 사용 권한과 로컬 파일 접근 권한을 확인하세요.|Check account, region, organization and local file permissions.|アカウント、地域、組織とファイルの権限を確認してください。|检查账户、地区、组织和文件权限。|檢查帳戶、地區、組織及檔案權限。|Revisa la cuenta, la región y los permisos de organización y archivos.|Vérifiez le compte, la région et les droits de l’organisation et des fichiers.|Konto, Region, Organisations- und Dateirechte prüfen.|Confira a conta, a região e as permissões da organização e dos arquivos.|Проверьте регион, права аккаунта, организации и доступа к файлам.
+formatHelp|앱과 CLI를 업데이트하고 플랜에서 한도가 표시되는지 확인하세요. 계속 실패하면 진단 결과를 복사하세요.|Update the app and CLI. Check whether your plan reports limits. If this persists, copy diagnostics.|アプリと CLI を更新し、プランの上限表示を確認してください。続く場合は診断結果をコピーしてください。|更新应用和 CLI，检查套餐是否显示额度。如仍失败，请复制诊断结果。|更新應用程式及 CLI，確認方案是否提供額度資訊。若持續失敗請複製診斷結果。|Actualiza la aplicación y la CLI. Comprueba los límites del plan. Si persiste, copia el diagnóstico.|Mettez à jour l’application et la CLI. Vérifiez les limites du forfait. Si nécessaire, copiez le diagnostic.|App und CLI aktualisieren. Prüfen, ob der Tarif Limits meldet. Bei Bedarf Diagnose kopieren.|Atualize o aplicativo e a CLI. Confira os limites do plano. Se persistir, copie o diagnóstico.|Обновите приложение и CLI. Проверьте лимиты тарифа. Если ошибка осталась, скопируйте отчёт.
+setup0|터미널에서 claude auth login으로 구독 계정에 로그인하세요. claude auth status로 확인하세요. API 키만으로는 연결되지 않습니다.|Run claude auth login in a terminal with your subscription account. Verify with claude auth status. An API key alone is insufficient.|端末で claude auth login を実行し、契約アカウントでログインします。claude auth status で確認してください。API キーだけでは接続できません。|在终端运行 claude auth login 登录订阅账户，用 claude auth status 确认。仅 API 密钥不可用。|在終端機執行 claude auth login 登入訂閱帳戶，用 claude auth status 確認。僅有 API 金鑰無法使用。|Ejecuta claude auth login con tu suscripción y verifica con claude auth status. Una clave API no basta.|Lancez claude auth login avec votre abonnement et vérifiez avec claude auth status. Une clé API seule ne suffit pas.|Im Terminal mit claude auth login beim Abokonto anmelden. Mit claude auth status prüfen. Ein API-Schlüssel allein reicht nicht.|Execute claude auth login com sua assinatura e confira com claude auth status. Uma chave de API não basta.|В терминале выполните claude auth login с аккаунтом подписки. Проверьте через claude auth status. Одного API-ключа недостаточно.
+setup1|Codex CLI를 설치하세요. 터미널에서 codex login을 실행해 ChatGPT 계정으로 로그인하고 codex login status로 확인하세요.|Install the Codex CLI. Run codex login in a terminal, choose ChatGPT and verify with codex login status.|Codex CLI を入れ、端末で codex login を実行して ChatGPT を選び、codex login status で確認してください。|安装 Codex CLI，执行 codex login，选用 ChatGPT 登录，用 codex login status 确认。|安裝 Codex CLI，執行 codex login，選擇 ChatGPT 登入，再用 codex login status 確認。|Instala Codex CLI. Ejecuta codex login, elige ChatGPT y verifica con codex login status.|Installez Codex CLI. Lancez codex login, choisissez ChatGPT et vérifiez avec codex login status.|Codex CLI installieren. Mit codex login über ChatGPT anmelden und mit codex login status prüfen.|Instale a CLI do Codex. Execute codex login, escolha ChatGPT e confira com codex login status.|Установите Codex CLI. Выполните codex login, выберите ChatGPT и проверьте через codex login status.
+setup2|Antigravity CLI 1.5.22 이상이 필요합니다. 터미널에서 agy를 실행해 Google 계정으로 로그인하고 agy usage로 확인하세요. Gemini API 키는 지원되지 않습니다.|Use Antigravity CLI 1.5.22 or later. Run agy, sign in with Google and verify with agy usage. Gemini API keys are unsupported.|Antigravity CLI 1.5.22 以降で agy を起動し Google でログインします。agy usage で確認してください。Gemini API キーは非対応です。|使用 Antigravity CLI 1.5.22 或更高版本，运行 agy 并用 Google 登录，执行 agy usage 确认。不支持 Gemini API 密钥。|使用 Antigravity CLI 1.5.22 以上，執行 agy 並以 Google 登入，用 agy usage 確認。不支援 Gemini API 金鑰。|Usa Antigravity CLI 1.5.22 o posterior. Ejecuta agy, entra con Google y verifica con agy usage. No admite claves API de Gemini.|Utilisez Antigravity CLI 1.5.22 ou ultérieur. Lancez agy, connectez-vous avec Google puis vérifiez avec agy usage. Les clés API Gemini sont incompatibles.|Antigravity CLI ab 1.5.22 verwenden. agy starten, mit Google anmelden und mit agy usage prüfen. Gemini-API-Schlüssel werden nicht unterstützt.|Use a CLI do Antigravity 1.5.22 ou superior. Execute agy, entre com Google e confira com agy usage. Chaves da API Gemini não são aceitas.|Нужен Antigravity CLI 1.5.22 или новее. Запустите agy, войдите через Google и проверьте agy usage. Ключи Gemini API не поддерживаются.
+setup3|Cursor 데스크톱 앱을 열고 기본 프로필에 로그인하세요. 브라우저 로그인만으로는 연결되지 않습니다. 사용량 페이지에서 플랜을 확인하세요.|Open Cursor desktop and sign in to the default profile. A browser session alone is insufficient. Check your plan on the usage page.|Cursor デスクトップ版の既定プロファイルでログインし、使用量ページでプランを確認します。ブラウザーだけでは接続できません。|在 Cursor 桌面应用中登录默认配置，并在用量页面检查套餐。仅网页登录不可用。|在 Cursor 桌面應用程式登入預設設定檔，並在用量頁面確認方案。僅網頁登入無法使用。|Inicia sesión en el perfil predeterminado de Cursor de escritorio y comprueba el plan en la página de uso. El navegador no basta.|Connectez-vous au profil par défaut de Cursor sur ordinateur et vérifiez votre forfait sur la page d’utilisation. Le navigateur seul ne suffit pas.|Im Standardprofil der Cursor-Desktop-App anmelden. Browseranmeldung allein reicht nicht. Tarif auf der Nutzungsseite prüfen.|Entre no perfil padrão do Cursor para desktop. O navegador não basta. Confira o plano na página de uso.|Войдите в основной профиль настольного Cursor. Входа в браузере недостаточно. Проверьте тариф на странице расхода.
+foundClient|로컬 앱 감지됨|Local client detected|アプリを検出|已检测到本地应用|已偵測到本機應用程式|Aplicación detectada|Application détectée|App erkannt|Aplicativo detectado|Приложение найдено
+unknownClient|일반 설치 경로에서 앱을 찾지 못했습니다.|Client not found in standard locations.|標準の場所にアプリが見つかりません。|在常用路径中未找到应用。|在一般路徑中找不到應用程式。|No se encontró la aplicación en las rutas habituales.|Application introuvable aux emplacements habituels.|App nicht an üblichen Speicherorten gefunden.|Aplicativo não encontrado nos locais padrão.|Приложение не найдено в стандартных папках.

@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<TargetFramework>net9.0-windows</TargetFramework>
+<Version>0.1.0</Version>
+<!-- WPF owns startup. The WinForms tray does not run ApplicationConfiguration.Initialize. -->
+<NoWarn>$(NoWarn);WFO0003</NoWarn>
+<ApplicationManifest>app.manifest</ApplicationManifest>
+<ApplicationIcon>assets\AIquota.ico</ApplicationIcon>
+<OutputType>WinExe</OutputType>
+<UseWPF>true</UseWPF>
+<UseWindowsForms>true</UseWindowsForms>
+<Nullable>enable</Nullable>
+</PropertyGroup>
+<ItemGroup><EmbeddedResource Include="Languages.txt" /><EmbeddedResource Include="assets\AIquota.ico" /><EmbeddedResource Include="refresh.svg" /></ItemGroup></Project>
+
+
+
