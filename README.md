@@ -57,10 +57,10 @@ Right-click the widget, open **Connections** and select a provider. Each entry s
 
 | Provider | Local requirement | Automatic refresh |
 | --- | --- | --- |
-| Claude Code | [Claude Code](https://code.claude.com/docs/en/setup) OAuth login via `claude auth login` in the default directory or `CLAUDE_CONFIG_DIR` | 15 minutes, or 5 minutes after the reading changes |
-| Codex | [Codex CLI](https://developers.openai.com/codex/cli/) with `codex login` using ChatGPT. Verify with `codex login status`. | 1 minute, or 3 minutes while the reading stays the same |
-| Antigravity | [Antigravity CLI](https://antigravity.google/docs/cli-getting-started) 1.5.22 or later. Sign in with Google via `agy` and verify with `agy usage`. Gemini API keys do not support this command. | 1 minute, or 3 minutes while the reading stays the same |
-| Cursor | [Cursor desktop](https://cursor.com/download) signed in with the default local profile | 1 minute, or 3 minutes while the reading stays the same |
+| Claude Code | [Claude Code](https://code.claude.com/docs/en/setup) OAuth login via `claude auth login` in the default directory or `CLAUDE_CONFIG_DIR` | 5 minutes after a change, then 10, then 15 while the reading stays the same |
+| Codex | [Codex CLI](https://developers.openai.com/codex/cli/) with `codex login` using ChatGPT. Verify with `codex login status`. | 1 minute after a change, then 2, then 3 while the reading stays the same |
+| Antigravity | [Antigravity CLI](https://antigravity.google/docs/cli-getting-started) 1.5.22 or later. Sign in with Google via `agy` and verify with `agy usage`. Gemini API keys do not support this command. | 1 minute after a change, then 2, then 3 while the reading stays the same |
+| Cursor | [Cursor desktop](https://cursor.com/download) signed in with the default local profile | 1 minute after a change, then 2, then 3 while the reading stays the same |
 
 Choose **Refresh now** from the right-click menu or click the refresh arrow to refresh the visible providers other than Claude Code. Claude Code is included once its own interval has elapsed. The ring tracks the next refresh among those faster providers. Provider rate limits still apply, including to **Refresh now** and **Reconnect and test**. During an outage, the widget can show the last successful reading with its observation time.
 

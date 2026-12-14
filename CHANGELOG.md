@@ -1,5 +1,9 @@
 ﻿# AIquota release notes
 
+## 0.2.4
+
+- Step Claude Code from 5 minutes to 10, then 15, after each reading that matches the previous one. Codex, Antigravity, and Cursor step from 1 minute to 2, then 3. A changed reading returns to the shortest interval.
+
 ## 0.2.3
 
 - Poll Claude Code every 15 minutes while the reading stays the same, and every 5 minutes after it changes. Codex, Antigravity, and Cursor stay on a 1-minute poll while their readings change and move to 3 minutes when they do not.

@@ -43,9 +43,9 @@ partial class PanelWindow:Window {
     readonly System.Windows.Shapes.Path arrow=new(){
         Data=Geometry.Parse(System.Xml.Linq.XDocument.Load(typeof(PanelWindow).Assembly.GetManifestResourceStream("AIquota.refresh.svg")!).Root!.Elements().Single().Attribute("d")!.Value),
         StrokeThickness=0};
-    // Claude shares a small hourly budget with Claude Code. Stay at 15 minutes unless a reading moves, then 5.
-    // The other providers stay at one minute while usage is moving and stretch to three minutes when it is not.
-    const int ClaudeActive=300,ClaudeCalm=900,OtherActive=60,OtherCalm=180;
+    // Claude shares a small hourly budget with Claude Code. A change polls at 5 minutes, one steady
+    // reading steps to 10, and the next steady reading settles at 15. Other providers step 1, 2, then 3.
+    const int ClaudeActive=300,ClaudeMid=600,ClaudeCalm=900,OtherActive=60,OtherMid=120,OtherCalm=180;
     readonly int[] gap={ClaudeCalm,OtherActive,OtherActive,OtherActive};
     readonly long[] due=new long[4];
     readonly long[] retry=new long[4];
@@ -246,7 +246,11 @@ partial class PanelWindow:Window {
         UpdateText();
     }
     readonly Func<int,Task<Snapshot>> read;
-    static int Pace(int i,bool changed)=>i==0?changed?ClaudeActive:ClaudeCalm:changed?OtherActive:OtherCalm;
+    static int Pace(int i,bool changed,int current){
+        int fast=i==0?ClaudeActive:OtherActive,mid=i==0?ClaudeMid:OtherMid,calm=i==0?ClaudeCalm:OtherCalm;
+        if(changed||current>mid)return changed?fast:calm;
+        return current<=fast?mid:calm;
+    }
     static bool Moved(Snapshot? prior,Snapshot next){
         if(prior==null || prior.Rows.Length!=next.Rows.Length)return prior!=null;
         for(int r=0;r<next.Rows.Length;r++){
@@ -262,7 +266,7 @@ partial class PanelWindow:Window {
         status[i]="조회 중";
         try{
             var snap=await Task.Run(()=>read(i));
-            gap[i]=Pace(i,Moved(prior,snap));
+            gap[i]=Pace(i,Moved(prior,snap),gap[i]);
             cfg.Cache[i]=snap;states[i]=ConnectionState.Connected;retry[i]=0;status[i]="";
         }
         catch(Limited limit){

@@ -239,17 +239,20 @@ partial class PanelWindow {
             var same=new Snapshot(1,new[]{new Limit("a",10,20)});
             if(Moved(null,same) || Moved(same,same) || Moved(same,new(2,new[]{new Limit("a",10.04,20)})) ||
                !Moved(same,new(2,new[]{new Limit("a",9,20)})) || !Moved(same,new(2,new[]{new Limit("b",10,20)})) ||
-               Pace(0,true)!=ClaudeActive || Pace(0,false)!=ClaudeCalm || Pace(1,false)!=OtherCalm)
+               Pace(0,true,ClaudeCalm)!=ClaudeActive || Pace(0,false,ClaudeActive)!=ClaudeMid ||
+               Pace(0,false,ClaudeMid)!=ClaudeCalm || Pace(0,false,ClaudeCalm)!=ClaudeCalm ||
+               Pace(1,true,OtherCalm)!=OtherActive || Pace(1,false,OtherActive)!=OtherMid ||
+               Pace(1,false,OtherMid)!=OtherCalm)
                 throw new InvalidDataException("Usage change");
             if(w.gap[0]!=ClaudeActive || w.gap[1]!=OtherActive || w.due[0]-w.due[1]!=ClaudeActive-OtherActive)
                 throw new InvalidDataException("Active intervals");
             w.due[1]=w.due[2]=w.due[3]=0;
             await Cycle(7);
-            if(w.gap[1]!=OtherCalm || w.gap[0]!=ClaudeActive)
+            if(w.gap[1]!=OtherMid || w.gap[0]!=ClaudeActive)
                 throw new InvalidDataException("Unchanged providers slow down");
             w.due[0]=w.due[1]=w.due[2]=w.due[3]=0;
             await Cycle(11);
-            if(w.gap[0]!=ClaudeCalm)throw new InvalidDataException("Unchanged Claude slows down");
+            if(w.gap[0]!=ClaudeMid || w.gap[1]!=OtherCalm)throw new InvalidDataException("Unchanged Claude slows down");
             long held=w.due[0];
             await Cycle(14,true);
             if(w.due[0]!=held)throw new InvalidDataException("Manual refresh waits for Claude");
