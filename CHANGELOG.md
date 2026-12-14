@@ -1,5 +1,10 @@
 ﻿# AIquota release notes
 
+## 0.2.1
+
+- Keep the panel on its saved screen pixels when signing in. A mixed-DPI desktop could open it away from the position left in 0.2.0.
+- Size the panel for the monitor it appears on. A first launch could show it too small until it was dragged.
+
 ## 0.2.0
 
 - Add **Start with Windows** to the panel and tray menus for automatic launch at sign-in.

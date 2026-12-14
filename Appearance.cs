@@ -127,6 +127,7 @@ partial class PanelWindow {
 
     void MovePanel(object sender,System.Windows.Input.MouseButtonEventArgs e){
         if(e.LeftButton!=System.Windows.Input.MouseButtonState.Pressed || dragging)return;
+        userMoved=true;holdPlacement=false;holdTimer?.Stop();
         dragging=true;
         try{DragMove();}
         finally{dragging=false;ApplyChanges();ScheduleFit(measure:true,save:true);}

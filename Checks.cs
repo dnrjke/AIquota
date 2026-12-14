@@ -38,6 +38,17 @@ partial class PanelWindow {
         if(RecoveryOffset(new System.Windows.Rect(1920,1040,156,210),screens)!=new System.Windows.Vector(-164,-218) ||
            RecoveryOffset(new System.Windows.Rect(-1500,200,156,210),screens)!=new System.Windows.Vector(228,0))
             throw new InvalidDataException("Offscreen recovery");
+        var mixed=new[]{
+            new MonitorArea{Left=-2240,Top=-795,Right=0,Bottom=605,Dpi=192},
+            new MonitorArea{Left=0,Top=0,Right=1366,Bottom=768,Dpi=96}};
+        if(ScaleForDip(-200,-13,mixed)!=2 || ScaleAt(-400,-26,mixed)!=2)
+            throw new InvalidDataException("Physical position on the scaled display");
+        if(ScaleForDip(80,80,mixed)!=1 || ScaleAt(80,80,mixed)!=1)
+            throw new InvalidDataException("Primary position");
+        var tied=new[]{
+            new MonitorArea{Left=0,Top=0,Right=1366,Bottom=768,Dpi=96},
+            new MonitorArea{Left=1366,Top=0,Right=3000,Bottom=1080,Dpi=192}};
+        if(ScaleForDip(1000,100,tied)!=2)throw new InvalidDataException("Scaled display should win an ambiguous restore");
         var app=new System.Windows.Application();
         var release=new System.Threading.Tasks.TaskCompletionSource<bool>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
         int calls=0;

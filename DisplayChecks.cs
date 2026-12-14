@@ -67,7 +67,33 @@ partial class PanelWindow {
                 await Settle();
                 CheckDisplaySize("switch",area);
             }
+            if(!GetWindowRect(handle,out var sized))throw new InvalidOperationException("Sized bounds unavailable");
+            int fullW=sized.Right-sized.Left,fullH=sized.Bottom-sized.Top;
+            if(!SetWindowPos(handle,IntPtr.Zero,sized.Left,sized.Top,Math.Max(1,fullW/2),Math.Max(1,fullH/2),0x14))
+                throw new InvalidOperationException("Shrink failed");
+            await Settle();
+            EnsureWindowSize();
+            CheckDisplaySize("restored without drag",area);
+            await Settle();
+            CheckDisplaySize("stayed after layout",area);
         }
+        var probe=new PanelWindow(true,displayCheck:true){Opacity=0,ShowActivated=false};
+        probe.Show();
+        await Settle();
+        try{
+            var probeHandle=new WindowInteropHelper(probe).Handle;
+            if(!GetWindowRect(probeHandle,out var before))throw new InvalidOperationException("Probe bounds unavailable");
+            int seen=probe.dpiPatches;
+            var suggested=new NativeRect{Left=before.Left+90,Top=before.Top+70,Right=before.Right+90,Bottom=before.Bottom+70};
+            var memory=Marshal.AllocHGlobal(Marshal.SizeOf<NativeRect>());
+            try{
+                Marshal.StructureToPtr(suggested,memory,false);
+                SendMessage(probeHandle,0x02E0,(IntPtr)(144|(144<<16)),memory);
+            }finally{Marshal.FreeHGlobal(memory);}
+            if(!GetWindowRect(probeHandle,out var after))throw new InvalidOperationException("Probe bounds unavailable");
+            if(probe.dpiPatches==seen || after.Left!=before.Left || after.Top!=before.Top)
+                throw new InvalidOperationException($"DPI change slid the window from {before.Left},{before.Top} to {after.Left},{after.Top}");
+        }finally{probe.Close();}
     }
 
     void CheckDisplaySize(string stage,System.Drawing.Rectangle area){

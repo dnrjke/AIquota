@@ -24,6 +24,8 @@ class Settings {
     public int HiddenMask;
     public LayoutMode Mode=LayoutMode.Quiet;
     public string Language="en";
+    // Physical marks X,Y as screen pixels. Older files stored WPF device-independent units.
+    public bool Physical;
     public double X=80,Y=80;
     public Snapshot?[] Cache=new Snapshot?[4];
 }
@@ -63,7 +65,11 @@ partial class PanelWindow:Window {
     Task pendingSave=Task.CompletedTask;
     void Save(){
         if(preview || dragging)return;
-        var state=new Settings{HiddenMask=cfg.HiddenMask,Language=cfg.Language,Alpha=cfg.Alpha,Headless=cfg.Headless,SeparateOpacity=cfg.SeparateOpacity,PanelAlpha=cfg.PanelAlpha,UiAlpha=cfg.UiAlpha,Mode=cfg.Mode,Wide=cfg.Wide,Pin=cfg.Pin,Light=cfg.Light,X=Left,Y=Top,Cache=cfg.Cache.ToArray()};
+        // While sign-in placement is still settling, keep the intended pixels rather than a DPI-shifted rect.
+        double x=cfg.X,y=cfg.Y;
+        bool physical=cfg.Physical;
+        if(userMoved && TryPhysicalOrigin(out var px,out var py)){x=px;y=py;physical=true;cfg.X=x;cfg.Y=y;cfg.Physical=true;}
+        var state=new Settings{HiddenMask=cfg.HiddenMask,Language=cfg.Language,Alpha=cfg.Alpha,Headless=cfg.Headless,SeparateOpacity=cfg.SeparateOpacity,PanelAlpha=cfg.PanelAlpha,UiAlpha=cfg.UiAlpha,Mode=cfg.Mode,Wide=cfg.Wide,Pin=cfg.Pin,Light=cfg.Light,Physical=physical,X=x,Y=y,Cache=cfg.Cache.ToArray()};
         pendingSave=pendingSave.ContinueWith(_=>{
             var temp=file+"."+Environment.ProcessId+".tmp";
             try{
@@ -124,11 +130,20 @@ partial class PanelWindow:Window {
         }
         UpdateLayout();
         if(frame.ActualWidth<=0 || frame.ActualHeight<=0)return;
+        // Position can stay locked at sign-in. Size still has to follow the monitor DPI, or the first
+        // layout (often the primary scale) stays small until a drag measures again.
+        EnsureWindowSize();
+        if(holdPlacement)return;
         var panel=new Rect(frame.PointToScreen(new Point()),frame.PointToScreen(new Point(frame.ActualWidth,frame.ActualHeight)));
         var areas=Forms.Screen.AllScreens.Select(m=>m.WorkingArea)
             .Select(a=>new Rect(a.X,a.Y,a.Width,a.Height)).ToArray();
         var delta=RecoveryOffset(panel,areas);
-        if(delta.X!=0 || delta.Y!=0)MoveByPixels(delta);
+        if(delta.X==0 && delta.Y==0)return;
+        adjusting=true;
+        try{
+            MoveByPixels(delta);
+            if(TryPhysicalOrigin(out var movedX,out var movedY)){cfg.X=movedX;cfg.Y=movedY;cfg.Physical=true;}
+        }finally{adjusting=false;}
     }
     void Draw(){
         groups.Children.Clear();
@@ -433,9 +448,11 @@ partial class PanelWindow:Window {
         cfg.Alpha=Math.Clamp(cfg.Alpha,25,100);
         if(cfg.PanelAlpha!=0)cfg.PanelAlpha=Math.Clamp(cfg.PanelAlpha,25,100);
         cfg.UiAlpha=Math.Clamp(cfg.UiAlpha,25,100);
+        if(!preview){AdoptPhysical();holdPlacement=cfg.Physical;}
         SetWindowIcon();
         Title="AIquota";WindowStyle=WindowStyle.None;AllowsTransparency=true;ResizeMode=ResizeMode.NoResize;
-        SizeToContent=SizeToContent.WidthAndHeight;ShowInTaskbar=false;Left=cfg.X;Top=cfg.Y;
+        SizeToContent=SizeToContent.WidthAndHeight;ShowInTaskbar=false;
+        Left=cfg.X;Top=cfg.Y;
         FontFamily=new FontFamily("Segoe UI");ConfigureText(this);
         AddHandler(System.Windows.Input.Mouse.PreviewMouseUpEvent,
             new System.Windows.Input.MouseButtonEventHandler(PanelMouseUp),true);
@@ -450,9 +467,9 @@ partial class PanelWindow:Window {
         tray.ContextMenuStrip=menu;tray.DoubleClick+=(_,_)=>Toggle();tray.Visible=!sample;
         void Toggle(){if(IsVisible)Hide();else{Show();Fit();Activate();}}
         SizeChanged+=(_,_)=>ScheduleFit();
-        DpiChanged+=(_,_)=>ScheduleFit(measure:true,save:true);
+        DpiChanged+=(_,_)=>{if(cfg.Physical && !userMoved && !dragging)ApplyPhysical();if(holdPlacement)NoteDisplay();ScheduleFit(measure:true);};
         IsVisibleChanged+=(_,_)=>{if(IsVisible)ScheduleFit(measure:true);};
-        Closed+=(_,_)=>{closing=true;Save();DisposeTray();};
+        Closed+=(_,_)=>{closing=true;holdPlacement=false;holdTimer?.Stop();Save();DisposeTray();};
         if(sample){
             next=Now+41;
             for(int i=0;i<4;i++){status[i]="";cfg.Cache[i]=new(Now,new[]{new Limit("5시간",82-i*17,Now+8500),new Limit("주간",45+i*14,Now+320000)});}
@@ -462,7 +479,9 @@ partial class PanelWindow:Window {
         BuildPanelMenu();
         LayoutPanel();
         Loaded+=async (_,_)=>{
-            Tick();Fit();ScheduleFit(measure:true);
+            Tick();
+            if(preview){Fit();ScheduleFit(measure:true);}
+            else WatchPlacement();
             if(displayCheck)return;
             if(provider!=null){Reload();return;}
             if(sample){
