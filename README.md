@@ -62,13 +62,13 @@ Right-click the widget, open **Connections** and select a provider. Each entry s
 | Antigravity | [Antigravity CLI](https://antigravity.google/docs/cli-getting-started) 1.5.22 or later. Sign in with Google via `agy` and verify with `agy usage`. Gemini API keys do not support this command. | 1 minute after a change, then 2, then 3 while the reading stays the same |
 | Cursor | [Cursor desktop](https://cursor.com/download) signed in with the default local profile | 1 minute after a change, then 2, then 3 while the reading stays the same |
 
-Choose **Refresh now** from the right-click menu or click the refresh arrow to refresh the visible providers other than Claude Code. Claude Code is included once its own interval has elapsed. The ring tracks the next refresh among those faster providers. Provider rate limits still apply, including to **Refresh now** and **Reconnect and test**. During an outage, the widget can show the last successful reading with its observation time.
+Choose **Refresh now** from the right-click menu or click the refresh arrow to refresh the visible providers other than Claude Code. Claude Code is included once its own interval has elapsed. The ring tracks the next refresh among those faster providers. Provider rate limits still apply, including to **Refresh now** and **Reconnect and test**. A retry wait stays in the local settings and still applies after AIquota starts again. During an outage, the widget can show the last successful reading with its observation time.
 
 Available limits depend on your plan. Compact Cursor views prioritize Cursor and external models. Use **Detailed** to see a separate Grok Bot allowance when available. Unified plans may report one shared weekly limit.
 
 ## Privacy and compatibility
 
-AIquota runs locally. It calls the installed Codex and Antigravity CLIs. For Claude Code it reads the local OAuth session and requests usage from `api.anthropic.com`. For Cursor it opens the app's SQLite state database read-only and requests usage from `cursor.com`. AIquota does not save those credentials in its settings or quota cache.
+AIquota runs locally. It calls the installed Codex and Antigravity CLIs. For Claude Code it reads the local OAuth session and requests usage from `api.anthropic.com`. For Cursor it opens the app's SQLite state database read-only, unseals an encrypted session on this PC, and requests usage from `cursor.com`. AIquota does not save those credentials in its settings or quota cache.
 
 Settings and recent readings are stored under `%LOCALAPPDATA%\AIquota`. To renew a login, sign in again through the provider's app. Claude and Cursor usage interfaces are unofficial and may change. This project is independent of the providers.
 

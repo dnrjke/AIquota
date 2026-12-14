@@ -24,7 +24,22 @@ static partial class Sources {
         if(CursorSnapshot(monthly,sand).Rows.Length!=3)throw new InvalidDataException();
         sand["sandTrialExpiresAt"]=Now+1000;
         if(CursorSnapshot(monthly,sand).Rows[3].Reset!=0)throw new InvalidDataException();
+        string jwt=FakeJwt("auth0|user_1");
+        if(CursorCookie(jwt,null)!=System.Uri.EscapeDataString("user_1::"+jwt))throw new InvalidDataException("Cursor JWT");
+        if(CursorCookie("curs_opaque","""{"authId":"google-oauth2|user_2"}""")!=System.Uri.EscapeDataString("user_2::curs_opaque"))
+            throw new InvalidDataException("Cursor opaque");
+        try{CursorCookie("plain","""{"authId":"no-pipe"}""");throw new InvalidDataException("Cursor sign-in");}
+        catch(LoginRequired){}
+        try{CursorCookie("cursor-safe-storage:v1:not-valid",null);throw new InvalidDataException("Cursor seal");}
+        catch(IOException){}
         System.Console.WriteLine("Provider fixtures OK");
+    }
+    static string FakeJwt(string sub){
+        static string B64(string text){
+            var raw=System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(text)).TrimEnd('=');
+            return raw.Replace('+','-').Replace('/','_');
+        }
+        return B64("""{"alg":"none"}""")+"."+B64("{\"sub\":\""+sub+"\"}")+".sig";
     }
 }
 
@@ -310,6 +325,16 @@ partial class PanelWindow {
                 Sources.Diagnose(new System.UnauthorizedAccessException())!=ConnectionState.AccessDenied ||
                 Sources.Diagnose(new System.Threading.Tasks.TaskCanceledException())!=ConnectionState.Timeout)
                 throw new InvalidDataException("Diagnosis");
+            long wait=Sources.Now+900;
+            w.cfg.RetryUntil[0]=wait;
+            w.cfg.RetryUntil[1]=Sources.Now-30;
+            w.RestoreHolds();
+            var kept=System.Text.Json.JsonSerializer.Deserialize<Settings>(
+                System.Text.Json.JsonSerializer.Serialize(new Settings{RetryUntil=(long[])w.cfg.RetryUntil.Clone(),Cache=new Snapshot?[4],X=1,Y=1},json),json)!;
+            if(w.retry[0]!=wait || w.retry[1]!=0 || kept.RetryUntil==null || kept.RetryUntil.Length!=4 || kept.RetryUntil[0]!=wait)
+                throw new InvalidDataException("Retry hold");
+            w.cfg.RetryUntil[0]=0;
+            w.retry[0]=0;
             w.CheckShell();
             w.Hide();
             w.Show();

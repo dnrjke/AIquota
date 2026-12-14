@@ -10,14 +10,14 @@
 
 Windows x64와 .NET 9 Desktop Runtime 환경에서 bin\Release\net9.0-windows\AIquota.exe를 실행한다. 배포 시 같은 폴더의 DLL과 JSON도 함께 둔다. 빌드 명령은 `dotnet build -c Release`다. .NET 9 SDK가 필요하다.
 
-상단을 끌어 이동한다. Claude Code는 사용량이 달라지면 5분, 한 번 그대로면 10분, 다시 그대로면 15분 간격으로 자동 조회한다. 나머지 서비스는 달라지면 1분, 한 번 그대로면 2분, 다시 그대로면 3분이다. 원형 테두리는 그 짧은 주기 가운데 가장 빠른 다음 조회까지를 표시한다. 지금 갱신은 나머지 서비스를 바로 조회하고, Claude Code는 자신의 주기가 끝난 뒤에만 포함한다. 서버의 조회 제한은 지금 갱신과 다시 연결에서도 지킨다. 모든 레이아웃에서 주간 잔여량과 Cursor 월간 전체는 2px 막대로 표시한다. 상세형에서 Cursor 월간 전체는 마지막 행에 놓인다. 우클릭으로 방향, 테마, 항상 위 설정을 변경한다. 트레이 아이콘을 두 번 누르면 숨김을 전환한다. 서비스명은 해당 사이트의 바로가기다.
+상단을 끌어 이동한다. Claude Code는 사용량이 달라지면 5분, 한 번 그대로면 10분, 다시 그대로면 15분 간격으로 자동 조회한다. 나머지 서비스는 달라지면 1분, 한 번 그대로면 2분, 다시 그대로면 3분이다. 원형 테두리는 그 짧은 주기 가운데 가장 빠른 다음 조회까지를 표시한다. 지금 갱신은 나머지 서비스를 바로 조회하고, Claude Code는 자신의 주기가 끝난 뒤에만 포함한다. 서버의 조회 제한은 지금 갱신과 다시 연결에서도 지킨다. 대기 시각은 프로그램을 다시 켜도 유지된다. 모든 레이아웃에서 주간 잔여량과 Cursor 월간 전체는 2px 막대로 표시한다. 상세형에서 Cursor 월간 전체는 마지막 행에 놓인다. 우클릭으로 방향, 테마, 항상 위 설정을 변경한다. 트레이 아이콘을 두 번 누르면 숨김을 전환한다. 서비스명은 해당 사이트의 바로가기다.
 
 ## 연결
 
 - Claude Code는 CLAUDE_CONFIG_DIR 또는 사용자 .claude의 기존 OAuth 로그인으로 api.anthropic.com/api/oauth/usage를 조회한다. 실패하면 기존 캐시와 선택적으로 AIquota.exe --claude에 전달된 statusLine 관측값 중 최신 값을 사용한다.
 - Codex는 기존 app-server 조회를 사용한다.
 - Antigravity는 agy usage --json의 모델 그룹별 버킷을 표시한다. CLI 로그인이 필요하다.
-- Cursor는 앱의 state.vscdb를 읽기 전용으로 열어 기존 세션으로 cursor.com/api/usage-summary를 조회한다. 월간 전체, Cursor 모델, 외부 모델을 각각 표시한다. 같은 세션으로 cursor.com/api/dashboard/get-sand-usage-status를 조회해 Grok Bot 한도와 별도 리셋 시각을 표시한다. 지원되지 않거나 추가 요청에 실패하면 월간 정보만 표시한다. 통합 Grok 구독이 확인되면 공유 주간 한도만 표시한다. 유효한 체험은 반복 리셋 없이 표시한다.
+- Cursor는 앱의 state.vscdb를 읽기 전용으로 연다. 디스크에 암호화된 세션은 이 PC에서 푼 뒤 기존 세션으로 cursor.com/api/usage-summary를 조회한다. 월간 전체, Cursor 모델, 외부 모델을 각각 표시한다. 같은 세션으로 cursor.com/api/dashboard/get-sand-usage-status를 조회해 Grok Bot 한도와 별도 리셋 시각을 표시한다. 지원되지 않거나 추가 요청에 실패하면 월간 정보만 표시한다. 통합 Grok 구독이 확인되면 공유 주간 한도만 표시한다. 유효한 체험은 반복 리셋 없이 표시한다.
 - Claude와 Cursor의 비공식 경로는 변경될 수 있다. 인증 정보는 파일에 복제하지 않고 해당 서비스로만 전송한다. 로그인 만료 시 원래 앱에서 갱신한다. 설정과 관측값은 %LOCALAPPDATA%\AIquota에 저장한다.
 
 ## 점검

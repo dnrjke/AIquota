@@ -28,6 +28,7 @@ class Settings {
     public bool Physical;
     public double X=80,Y=80;
     public Snapshot?[] Cache=new Snapshot?[4];
+    public long[] RetryUntil=new long[4];
 }
 partial class PanelWindow:Window {
     static readonly string file=Path.Combine(Folder,"state.json");
@@ -73,7 +74,7 @@ partial class PanelWindow:Window {
         double x=cfg.X,y=cfg.Y;
         bool physical=cfg.Physical;
         if(userMoved && TryPhysicalOrigin(out var px,out var py)){x=px;y=py;physical=true;cfg.X=x;cfg.Y=y;cfg.Physical=true;}
-        var state=new Settings{HiddenMask=cfg.HiddenMask,Language=cfg.Language,Alpha=cfg.Alpha,Headless=cfg.Headless,SeparateOpacity=cfg.SeparateOpacity,PanelAlpha=cfg.PanelAlpha,UiAlpha=cfg.UiAlpha,Mode=cfg.Mode,Wide=cfg.Wide,Pin=cfg.Pin,Light=cfg.Light,Physical=physical,X=x,Y=y,Cache=cfg.Cache.ToArray()};
+        var state=new Settings{HiddenMask=cfg.HiddenMask,Language=cfg.Language,Alpha=cfg.Alpha,Headless=cfg.Headless,SeparateOpacity=cfg.SeparateOpacity,PanelAlpha=cfg.PanelAlpha,UiAlpha=cfg.UiAlpha,Mode=cfg.Mode,Wide=cfg.Wide,Pin=cfg.Pin,Light=cfg.Light,Physical=physical,X=x,Y=y,Cache=cfg.Cache.ToArray(),RetryUntil=cfg.RetryUntil.ToArray()};
         pendingSave=pendingSave.ContinueWith(_=>{
             var temp=file+"."+Environment.ProcessId+".tmp";
             try{
@@ -267,10 +268,10 @@ partial class PanelWindow:Window {
         try{
             var snap=await Task.Run(()=>read(i));
             gap[i]=Pace(i,Moved(prior,snap),gap[i]);
-            cfg.Cache[i]=snap;states[i]=ConnectionState.Connected;retry[i]=0;status[i]="";
+            cfg.Cache[i]=snap;states[i]=ConnectionState.Connected;Hold(i,0);status[i]="";
         }
         catch(Limited limit){
-            states[i]=ConnectionState.RateLimited;retry[i]=Now+limit.Seconds;status[i]="재시도 대기";
+            states[i]=ConnectionState.RateLimited;Hold(i,Now+limit.Seconds);status[i]="재시도 대기";
             if(i==0)gap[i]=ClaudeCalm;
         }
         catch(Exception e){
@@ -284,6 +285,14 @@ partial class PanelWindow:Window {
             status[i]=StateKey(states[i]);
         }
         ApplyChanges();
+    }
+    void Hold(int i,long until){
+        retry[i]=until;
+        cfg.RetryUntil[i]=until;
+    }
+    void RestoreHolds(){
+        if(cfg.RetryUntil==null || cfg.RetryUntil.Length!=retry.Length) cfg.RetryUntil=new long[retry.Length];
+        for(int i=0;i<retry.Length;i++) if(cfg.RetryUntil[i]>Now) retry[i]=cfg.RetryUntil[i];
     }
     void Reload()=>RefreshServices(true);
     async void RefreshServices(bool manual){
@@ -485,6 +494,7 @@ partial class PanelWindow:Window {
         cfg.Alpha=Math.Clamp(cfg.Alpha,25,100);
         if(cfg.PanelAlpha!=0)cfg.PanelAlpha=Math.Clamp(cfg.PanelAlpha,25,100);
         cfg.UiAlpha=Math.Clamp(cfg.UiAlpha,25,100);
+        RestoreHolds();
         if(!preview){AdoptPhysical();holdPlacement=cfg.Physical;}
         SetWindowIcon();
         Title="AIquota";WindowStyle=WindowStyle.None;AllowsTransparency=true;ResizeMode=ResizeMode.NoResize;

@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
@@ -149,23 +152,87 @@ static partial class Sources {
     [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
     static extern int sqlite3_close(IntPtr db);
     static string CursorSession(){
-        var file=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),@"Cursor\User\globalStorage\state.vscdb");
+        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Cursor");
+        var file=Path.Combine(root,@"User\globalStorage\state.vscdb");
         if(!File.Exists(file))throw new MissingProfile();
-        IntPtr db=0,stmt=0;
+        var rows=ReadItems(file,"cursorAuth/accessToken","cursorAuth/cachedScopedProfile");
+        if(!rows.TryGetValue("cursorAuth/accessToken",out var token) || string.IsNullOrWhiteSpace(token))throw new LoginRequired();
+        rows.TryGetValue("cursorAuth/cachedScopedProfile",out var profile);
+        return CursorCookie(token,profile,Path.Combine(root,"Local State"));
+    }
+    // A JWT still carries the account id. Cursor 3.x also stores an opaque token, and when
+    // encryption at rest is on the cell is cursor-safe-storage:v1: plus a Chromium v10 blob.
+    internal static string CursorCookie(string token,string? profile,string? localState=null){
+        token=UnsealCursor(token.Trim().Trim('"'),localState).Trim().Trim('"');
+        string? sub=null;
+        var parts=token.Split('.');
+        if(parts.Length==3){
+            try{
+                var body=parts[1].Replace('-','+').Replace('_','/');
+                sub=JsonNode.Parse(Convert.FromBase64String(body.PadRight((body.Length+3)/4*4,'=')))?["sub"]?.ToString();
+            }catch(Exception e) when(e is FormatException or System.Text.Json.JsonException or InvalidOperationException){}
+        }
+        if(string.IsNullOrWhiteSpace(sub) && !string.IsNullOrWhiteSpace(profile))
+            try{sub=JsonNode.Parse(profile)?["authId"]?.ToString();}catch(System.Text.Json.JsonException){}
+        bool jwt=parts.Length==3 && !string.IsNullOrWhiteSpace(sub);
+        if(!jwt && (string.IsNullOrWhiteSpace(sub) || sub.IndexOf('|')<0))throw new LoginRequired();
+        var id=sub!.Split('|')[^1];
+        if(string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(token))throw new LoginRequired();
+        return Uri.EscapeDataString(id+"::"+token);
+    }
+    static string UnsealCursor(string token,string? localState){
+        const string prefix="cursor-safe-storage:v1:";
+        if(!token.StartsWith(prefix,StringComparison.Ordinal))return token;
+        if(string.IsNullOrWhiteSpace(localState) || !File.Exists(localState))throw new IOException();
+        var blob=Convert.FromBase64String(token[prefix.Length..]);
+        if(blob.Length<3+12+16 || blob[0]!='v' || blob[1]!='1' || blob[2]!='0')throw new InvalidDataException();
+        var node=JsonNode.Parse(File.ReadAllText(localState))?["os_crypt"]?["encrypted_key"]?.ToString() ?? throw new InvalidDataException();
+        var wrapped=Convert.FromBase64String(node);
+        if(wrapped.Length<6 || Encoding.ASCII.GetString(wrapped,0,5)!="DPAPI")throw new InvalidDataException();
+        var key=Unprotect(wrapped.AsSpan(5).ToArray());
+        if(key.Length!=32)throw new IOException();
+        var plain=new byte[blob.Length-3-12-16];
         try{
+            using var aes=new AesGcm(key,16);
+            aes.Decrypt(blob.AsSpan(3,12),blob.AsSpan(15,plain.Length),blob.AsSpan(blob.Length-16,16),plain);
+        }catch(CryptographicException){throw new IOException();}
+        return Encoding.UTF8.GetString(plain);
+    }
+    static byte[] Unprotect(byte[] data){
+        var input=new DataBlob{cbData=data.Length,pbData=Marshal.AllocHGlobal(data.Length)};
+        var output=new DataBlob();
+        try{
+            Marshal.Copy(data,0,input.pbData,data.Length);
+            if(!CryptUnprotectData(ref input,0,0,0,0,0,ref output))throw new IOException();
+            var plain=new byte[output.cbData];
+            Marshal.Copy(output.pbData,plain,0,output.cbData);
+            return plain;
+        }finally{
+            if(input.pbData!=0)Marshal.FreeHGlobal(input.pbData);
+            if(output.pbData!=0)LocalFree(output.pbData);
+        }
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct DataBlob{public int cbData; public IntPtr pbData;}
+    [DllImport("crypt32.dll",SetLastError=true)]
+    static extern bool CryptUnprotectData(ref DataBlob input,IntPtr desc,IntPtr entropy,IntPtr reserved,IntPtr prompt,int flags,ref DataBlob output);
+    [DllImport("kernel32.dll")]
+    static extern IntPtr LocalFree(IntPtr memory);
+    static Dictionary<string,string> ReadItems(string file,params string[] keys){
+        IntPtr db=0,stmt=0;
+        var found=new Dictionary<string,string>();
+        try{
+            var list=string.Join(",",keys.Select(key=>"'"+key.Replace("'","")+"'"));
             if(sqlite3_open_v2(file,out db,1,0)!=0 ||
-               sqlite3_prepare_v2(db,"SELECT value FROM ItemTable WHERE key='cursorAuth/accessToken'",-1,out stmt,0)!=0)throw new IOException();
-            int result=sqlite3_step(stmt);
-            if(result==101)throw new LoginRequired();
-            if(result!=100)throw new IOException();
-            var jwt=Marshal.PtrToStringUTF8(sqlite3_column_text(stmt,0))?.Trim('"')??"";
-            var parts=jwt.Split('.');
-            if(parts.Length!=3)throw new LoginRequired();
-            var body=parts[1].Replace('-','+').Replace('_','/');
-            var payload=JsonNode.Parse(Convert.FromBase64String(body.PadRight((body.Length+3)/4*4,'=')));
-            var id=payload?["sub"]?.ToString().Split('|')[^1];
-            if(string.IsNullOrWhiteSpace(id))throw new LoginRequired();
-            return Uri.EscapeDataString(id+"::"+jwt);
+               sqlite3_prepare_v2(db,"SELECT key, value FROM ItemTable WHERE key IN ("+list+")",-1,out stmt,0)!=0)throw new IOException();
+            while(true){
+                int result=sqlite3_step(stmt);
+                if(result==101)return found;
+                if(result!=100)throw new IOException();
+                var key=Marshal.PtrToStringUTF8(sqlite3_column_text(stmt,0));
+                var value=Marshal.PtrToStringUTF8(sqlite3_column_text(stmt,1));
+                if(key!=null && value!=null)found[key]=value;
+            }
         }finally{
             if(stmt!=0)sqlite3_finalize(stmt);
             if(db!=0)sqlite3_close(db);

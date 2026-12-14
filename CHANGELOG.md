@@ -1,5 +1,10 @@
 ﻿# AIquota release notes
 
+## 0.2.5
+
+- Read a Cursor session that the desktop app stores encrypted, then request usage with the existing session.
+- Keep each provider's retry wait in the local settings, so starting AIquota again does not query that provider before the wait ends.
+
 ## 0.2.4
 
 - Step Claude Code from 5 minutes to 10, then 15, after each reading that matches the previous one. Codex, Antigravity, and Cursor step from 1 minute to 2, then 3. A changed reading returns to the shortest interval.
