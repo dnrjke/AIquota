@@ -1,5 +1,9 @@
 ﻿# AIquota release notes
 
+## 0.2.2
+
+- Keep Antigravity's update check from opening a console window. The check still runs about every 15 minutes, on a windowless console.
+
 ## 0.2.1
 
 - Keep the panel on its saved screen pixels when signing in. A mixed-DPI desktop could open it away from the position left in 0.2.0.

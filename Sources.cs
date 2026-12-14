@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
+using System.Collections;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using System.Threading;
@@ -28,11 +29,19 @@ static partial class Sources {
     public static async Task<Snapshot> Read(int index){
         if(index==0 || index==3) return await ReadWeb(index);
         bool codex=index==1;
-        using var p=new Process{StartInfo=new(LocateCli(codex),codex?"app-server":"usage --json"){
-            RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=Directory.Exists(Folder)?Folder:Environment.CurrentDirectory}};
+        string file=LocateCli(codex);
+        if(!codex)QuietAgyUpdate(file);
+        var info=new ProcessStartInfo(file,codex?"app-server":"usage --json"){
+            RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,UseShellExecute=false,
+            WorkingDirectory=Directory.Exists(Folder)?Folder:Environment.CurrentDirectory};
+        // The usage process must not start agy's own detached updater. That child has no console,
+        // so its `agy --version` probe allocates a visible one. The updater still runs above.
+        if(!codex)foreach(DictionaryEntry entry in Environment.GetEnvironmentVariables())
+            if(entry.Key is string key && entry.Value is string value)info.Environment[key]=value;
+        if(!codex)info.Environment["AGY_CLI_DISABLE_AUTO_UPDATE"]="true";
+        using var p=Process.Start(info)!;
         using var timeout=new CancellationTokenSource(15000);
         var token=timeout.Token;
-        p.Start();
         try{
             var errors=p.StandardError.ReadToEndAsync(token);
             if(!codex){
@@ -68,7 +77,24 @@ static partial class Sources {
             try{if(!p.HasExited)p.Kill(true);}catch(InvalidOperationException){}
         }
     }
+
+    // agy starts --bg-updater detached. That process has no console, so its agy --version probe
+    // allocates a visible one. A windowless console is inherited by the probe; a detached process is not.
+    static long agyUpdateAt;
+    static void QuietAgyUpdate(string file){
+        if(Now<agyUpdateAt)return;
+        var home=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var stamp=Path.Combine(home,".gemini","antigravity-cli","last_check.timestamp");
+        if(File.Exists(stamp) && DateTime.UtcNow-File.GetLastWriteTimeUtc(stamp)<TimeSpan.FromMinutes(14))return;
+        agyUpdateAt=Now+60;
+        var gemini=Path.Combine(home,".gemini");
+        try{
+            using var updater=Process.Start(new ProcessStartInfo(file,"--bg-updater --app_data_dir=antigravity-cli --gemini_dir="+gemini){
+                CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=home});
+            if(updater==null)return;
+            Directory.CreateDirectory(Path.GetDirectoryName(stamp)!);
+            if(!File.Exists(stamp))File.WriteAllBytes(stamp,Array.Empty<byte>());
+            File.SetLastWriteTimeUtc(stamp,DateTime.UtcNow);
+        }catch(Exception ex) when(ex is InvalidOperationException or System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException){}
+    }
 }
-
-
-
