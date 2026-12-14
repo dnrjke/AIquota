@@ -12,7 +12,7 @@ The first screenshot shows the author's desktop setup. The other previews use sa
 
 ## Get started
 
-1. Download the Windows x64 ZIP from [Releases](https://github.com/dnrjke/AIquota/releases) and extract it. The portable build includes the .NET runtime.
+1. Download the Windows x64 exe from [Releases](https://github.com/dnrjke/AIquota/releases) and run it, or extract the ZIP. The portable build includes the .NET runtime.
 2. Sign in to the apps you use, then run **AIquota.exe**. Each provider refreshes independently.
 3. Right-click the panel to change the layout, theme, language, or opacity. Open **Language** and choose a language by its native name. The current selection is checked and saved automatically.
 

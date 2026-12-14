@@ -28,6 +28,8 @@ Run in PowerShell on Windows with the .NET 9 SDK.
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o bin/portable
 ```
 
+Each GitHub release also attaches `AIquota.exe` on its own, using the same file name it has inside `AIquota-<version>-win-x64.zip`. Publish a SHA256 file for the exe and for the zip. The exe is the same single-file build, so it runs without extracting the zip.
+
 ## Limitations
 
 The executable is unsigned. The portable build bundles the runtime. It still needs the provider apps or CLIs described in the [README](README.md). Provider APIs and the available quota windows may change. The automated checks use sample data and do not verify usage against each provider's dashboard.
