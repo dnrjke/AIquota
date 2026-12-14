@@ -43,7 +43,11 @@ partial class PanelWindow:Window {
     readonly System.Windows.Shapes.Path arrow=new(){
         Data=Geometry.Parse(System.Xml.Linq.XDocument.Load(typeof(PanelWindow).Assembly.GetManifestResourceStream("AIquota.refresh.svg")!).Root!.Elements().Single().Attribute("d")!.Value),
         StrokeThickness=0};
-    long next;
+    // Claude shares a small hourly budget with Claude Code. Stay at 15 minutes unless a reading moves, then 5.
+    // The other providers stay at one minute while usage is moving and stretch to three minutes when it is not.
+    const int ClaudeActive=300,ClaudeCalm=900,OtherActive=60,OtherCalm=180;
+    readonly int[] gap={ClaudeCalm,OtherActive,OtherActive,OtherActive};
+    readonly long[] due=new long[4];
     readonly long[] retry=new long[4];
     bool busy;
     readonly bool preview;
@@ -242,12 +246,29 @@ partial class PanelWindow:Window {
         UpdateText();
     }
     readonly Func<int,Task<Snapshot>> read;
+    static int Pace(int i,bool changed)=>i==0?changed?ClaudeActive:ClaudeCalm:changed?OtherActive:OtherCalm;
+    static bool Moved(Snapshot? prior,Snapshot next){
+        if(prior==null || prior.Rows.Length!=next.Rows.Length)return prior!=null;
+        for(int r=0;r<next.Rows.Length;r++){
+            var a=prior.Rows[r]; var b=next.Rows[r];
+            if(a.Name!=b.Name || a.Reset!=b.Reset || Math.Abs(a.Left-b.Left)>0.05)return true;
+        }
+        return false;
+    }
     async Task LoadService(int i){
         if(retry[i]>Now || states[i]==ConnectionState.Checking)return;
+        var prior=cfg.Cache[i];
         states[i]=ConnectionState.Checking;
         status[i]="조회 중";
-        try{cfg.Cache[i]=await Task.Run(()=>read(i));states[i]=ConnectionState.Connected;retry[i]=0;status[i]="";}
-        catch(Limited limit){states[i]=ConnectionState.RateLimited;retry[i]=Now+limit.Seconds;status[i]="재시도 대기";}
+        try{
+            var snap=await Task.Run(()=>read(i));
+            gap[i]=Pace(i,Moved(prior,snap));
+            cfg.Cache[i]=snap;states[i]=ConnectionState.Connected;retry[i]=0;status[i]="";
+        }
+        catch(Limited limit){
+            states[i]=ConnectionState.RateLimited;retry[i]=Now+limit.Seconds;status[i]="재시도 대기";
+            if(i==0)gap[i]=ClaudeCalm;
+        }
         catch(Exception e){
             if(i==0){
                 try{
@@ -260,27 +281,38 @@ partial class PanelWindow:Window {
         }
         ApplyChanges();
     }
-    long nextClaude;
     void Reload()=>RefreshServices(true);
     async void RefreshServices(bool manual){
         if(busy||closing)return;
+        long started=Now;
+        var pick=new bool[4];
+        bool any=false;
+        for(int i=0;i<4;i++){
+            if(Hidden(i))continue;
+            if(retry[i]>started){due[i]=Math.Max(due[i],retry[i]);continue;}
+            bool ready=started>=due[i];
+            // A manual refresh still waits out Claude's own interval. The other providers refresh immediately.
+            if(manual ? i!=0 || ready : ready){pick[i]=true;any=true;}
+        }
+        if(!any){SetDial(false);return;}
         busy=true;refresh.IsEnabled=false;
         SetDial(true);
-        long started=Now;
-        bool claude=manual || started>=nextClaude;
-        bool others=manual || started>=next;
-        if(claude && started>=retry[0])nextClaude=started+240;
-        if(others)next=started+60;
-        var jobs=Enumerable.Range(0,names.Length).Where(i=>!Hidden(i) && (i==0?claude:others)).Select(LoadService).ToArray();
+        var jobs=Enumerable.Range(0,names.Length).Where(i=>pick[i]).Select(LoadService).ToArray();
         UpdateText();
         await Task.WhenAll(jobs);
         if(closing)return;
-        nextClaude=Math.Max(nextClaude,retry[0]);
+        for(int i=0;i<4;i++)if(pick[i])due[i]=Math.Max(started+gap[i],retry[i]);
         busy=false;SetDial(false);refresh.IsEnabled=true;Save();
     }
     void Tick(){
-        if(!busy && !preview && Now>=Math.Min(next,nextClaude)) RefreshServices(false);
+        if(!busy && !preview)
+            for(int i=0;i<4;i++)if(!Hidden(i) && Now>=due[i]){RefreshServices(false);break;}
         UpdateText();
+    }
+    void Ring(out long at,out int span){
+        at=long.MaxValue;span=OtherActive;
+        for(int i=1;i<4;i++)if(!Hidden(i) && due[i]<at){at=due[i];span=Math.Max(gap[i],1);}
+        if(at==long.MaxValue){at=due[0];span=Math.Max(gap[0],1);}
     }
     // Animate the stroke on the WPF clock, independent of the one-second text timer.
     void SetDial(bool loading){
@@ -293,8 +325,9 @@ partial class PanelWindow:Window {
         if(loading)return;
         double length=2*Math.PI*14/arc.StrokeThickness;
         arc.StrokeDashArray=new DoubleCollection{length,length};
-        double left=Math.Clamp(next-Now,0,60);
-        arc.StrokeDashOffset=length*(1-left/60);
+        Ring(out var at,out var span);
+        double left=Math.Clamp(at-Now,0,span);
+        arc.StrokeDashOffset=length*(1-left/span);
         if(!preview && !cfg.Headless && !AllServicesHidden && left>0)
             arc.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty,
                 new DoubleAnimation(arc.StrokeDashOffset,length,TimeSpan.FromSeconds(left)));
@@ -471,7 +504,7 @@ partial class PanelWindow:Window {
         IsVisibleChanged+=(_,_)=>{if(IsVisible)ScheduleFit(measure:true);};
         Closed+=(_,_)=>{closing=true;holdPlacement=false;holdTimer?.Stop();Save();DisposeTray();};
         if(sample){
-            next=Now+41;
+            due[1]=due[2]=due[3]=Now+41;
             for(int i=0;i<4;i++){status[i]="";cfg.Cache[i]=new(Now,new[]{new Limit("5시간",82-i*17,Now+8500),new Limit("주간",45+i*14,Now+320000)});}
             cfg.Cache[2]=new(Now,new[]{new Limit("Gemini 5h",48,Now+8500),new Limit("Gemini 주간",73,Now+320000),new Limit("Claude/GPT 5h",35,Now+10000),new Limit("Claude/GPT 주간",64,Now+340000)});
             cfg.Cache[3]=new(Now,new[]{new Limit("월간 전체",87,Now+1250000,30*86400),new Limit("Cursor",76,Now+1250000,30*86400),new Limit("외부 모델",92,Now+1250000,30*86400),new Limit("Grok Bot",65,Now+235000)});

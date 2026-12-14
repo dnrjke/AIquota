@@ -46,10 +46,11 @@ partial class PanelWindow {
 
     async Task TestService(int i){
         if(closing || retry[i]>Now || states[i]==ConnectionState.Checking)return;
-        if(i==0)nextClaude=Now+240;
+        long started=Now;
         await LoadService(i);
-        if(i==0)nextClaude=Math.Max(nextClaude,retry[i]);
-        if(!closing)Save();
+        if(closing)return;
+        due[i]=Math.Max(started+gap[i],retry[i]);
+        Save();
     }
 
     void AddConnections(ContextMenu menu){

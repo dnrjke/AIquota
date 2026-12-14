@@ -236,24 +236,39 @@ partial class PanelWindow {
                 while(w.busy)await System.Threading.Tasks.Task.Delay(10);
                 if(calls!=count)throw new InvalidDataException("Refresh schedule");
             }
-            if(w.nextClaude-w.next!=180)throw new InvalidDataException("Claude interval");
-            w.next=0;
+            var same=new Snapshot(1,new[]{new Limit("a",10,20)});
+            if(Moved(null,same) || Moved(same,same) || Moved(same,new(2,new[]{new Limit("a",10.04,20)})) ||
+               !Moved(same,new(2,new[]{new Limit("a",9,20)})) || !Moved(same,new(2,new[]{new Limit("b",10,20)})) ||
+               Pace(0,true)!=ClaudeActive || Pace(0,false)!=ClaudeCalm || Pace(1,false)!=OtherCalm)
+                throw new InvalidDataException("Usage change");
+            if(w.gap[0]!=ClaudeActive || w.gap[1]!=OtherActive || w.due[0]-w.due[1]!=ClaudeActive-OtherActive)
+                throw new InvalidDataException("Active intervals");
+            w.due[1]=w.due[2]=w.due[3]=0;
             await Cycle(7);
-            w.nextClaude=0;
-            await Cycle(8);
-            await Cycle(12,true);
+            if(w.gap[1]!=OtherCalm || w.gap[0]!=ClaudeActive)
+                throw new InvalidDataException("Unchanged providers slow down");
+            w.due[0]=w.due[1]=w.due[2]=w.due[3]=0;
+            await Cycle(11);
+            if(w.gap[0]!=ClaudeCalm)throw new InvalidDataException("Unchanged Claude slows down");
+            long held=w.due[0];
+            await Cycle(14,true);
+            if(w.due[0]!=held)throw new InvalidDataException("Manual refresh waits for Claude");
             w.retry[0]=Sources.Now+600;
-            await Cycle(15,true);
+            await Cycle(17,true);
             w.retry[0]=0;
+            w.due[0]=0;
+            await Cycle(21,true);
+            if(w.gap[0]!=ClaudeCalm)throw new InvalidDataException("Claude stays on the slow interval");
             w.SetHidden(2,true);
             if(w.groups.Children[2].IsVisible)throw new InvalidDataException("Hide provider");
-            await Cycle(18,true);
+            w.due[0]=0;
+            await Cycle(24,true);
             await w.TestService(2);
-            if(calls!=19 || !w.Hidden(2) || w.states[2]!=ConnectionState.Connected)
+            if(calls!=25 || !w.Hidden(2) || w.states[2]!=ConnectionState.Connected)
                 throw new InvalidDataException("Single service reconnect");
             w.retry[2]=Sources.Now+60;
             await w.TestService(2);
-            if(calls!=19)throw new InvalidDataException("Rate-limited reconnect");
+            if(calls!=25)throw new InvalidDataException("Rate-limited reconnect");
             w.cfg.Headless=true;
             w.LayoutPanel();
             for(int i=0;i<4;i++)w.SetHidden(i,true);
@@ -271,7 +286,7 @@ partial class PanelWindow {
             if(!w.ContextMenu.IsOpen || !connectionMenu.IsSubmenuOpen)
                 throw new InvalidDataException("Recovery header should open the connections submenu");
             w.ContextMenu.IsOpen=false;
-            await Cycle(19,true);
+            await Cycle(25,true);
             w.SetHidden(0,false);
             if(!w.cfg.Headless || restore.IsVisible || w.refresh.IsVisible || !w.groups.Children[0].IsVisible)
                 throw new InvalidDataException("Restore headless mode when a service returns");

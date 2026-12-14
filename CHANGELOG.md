@@ -1,5 +1,10 @@
 ﻿# AIquota release notes
 
+## 0.2.3
+
+- Poll Claude Code every 15 minutes while the reading stays the same, and every 5 minutes after it changes. Codex, Antigravity, and Cursor stay on a 1-minute poll while their readings change and move to 3 minutes when they do not.
+- Keep a manual refresh on Claude's own interval. The top button, panel menu, and tray menu still share one command. A server retry wait still blocks Claude, and the next poll stays on the 15-minute interval.
+
 ## 0.2.2
 
 - Keep Antigravity's update check from opening a console window. The check still runs about every 15 minutes, on a windowless console.
