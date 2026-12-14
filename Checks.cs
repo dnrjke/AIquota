@@ -32,6 +32,26 @@ static partial class Sources {
         catch(LoginRequired){}
         try{CursorCookie("cursor-safe-storage:v1:not-valid",null);throw new InvalidDataException("Cursor seal");}
         catch(IOException){}
+        long nowMs=1_000_000_000_000;
+        if(!AccessCurrent("token",nowMs+300_001,nowMs) || AccessCurrent("token",nowMs+300_000,nowMs) ||
+           AccessCurrent("",nowMs+999_999,nowMs) || !AccessCurrent("token",0,nowMs))
+            throw new InvalidDataException("Claude access lifetime");
+        var cred=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"aiquota-claude-"+System.Guid.NewGuid().ToString("N")+".json");
+        try{
+            System.IO.File.WriteAllText(cred,"""{"mcpOAuth":{"keep":1},"claudeAiOauth":{"accessToken":"old","refreshToken":"posted","expiresAt":1,"subscriptionType":"pro"}}""");
+            if(StoreClaudeRefresh(cred,"posted","new-access","new-refresh",999,new[]{"user:inference"})!="new-access")
+                throw new InvalidDataException("Claude refresh write");
+            var saved=JsonNode.Parse(System.IO.File.ReadAllText(cred))!;
+            if(saved["mcpOAuth"]?["keep"]?.GetValue<int>()!=1 || saved["claudeAiOauth"]?["subscriptionType"]?.GetValue<string>()!="pro" ||
+               saved["claudeAiOauth"]?["refreshToken"]?.GetValue<string>()!="new-refresh" || saved["claudeAiOauth"]?["expiresAt"]?.GetValue<long>()!=999 ||
+               saved["claudeAiOauth"]?["scopes"]?[0]?.GetValue<string>()!="user:inference")
+                throw new InvalidDataException("Claude refresh write");
+            if(StoreClaudeRefresh(cred,"posted","other","other-refresh",1000,null)!="new-access")
+                throw new InvalidDataException("Claude refresh keeps a newer login");
+            saved=JsonNode.Parse(System.IO.File.ReadAllText(cred))!;
+            if(saved["claudeAiOauth"]?["refreshToken"]?.GetValue<string>()!="new-refresh")
+                throw new InvalidDataException("Claude refresh keeps a newer login");
+        }finally{if(System.IO.File.Exists(cred))System.IO.File.Delete(cred);}
         System.Console.WriteLine("Provider fixtures OK");
     }
     static string FakeJwt(string sub){

@@ -68,7 +68,7 @@ Available limits depend on your plan. Compact Cursor views prioritize Cursor and
 
 ## Privacy and compatibility
 
-AIquota runs locally. It calls the installed Codex and Antigravity CLIs. For Claude Code it reads the local OAuth session and requests usage from `api.anthropic.com`. For Cursor it opens the app's SQLite state database read-only, unseals an encrypted session on this PC, and requests usage from `cursor.com`. AIquota does not save those credentials in its settings or quota cache.
+AIquota runs locally. It calls the installed Codex and Antigravity CLIs. For Claude Code it reads the local OAuth session and requests usage from `api.anthropic.com`. When that access token is near expiry and the login can still be renewed, AIquota takes Claude Code's credential lock, renews the token, and writes the new tokens back to Claude Code's own credential file before the usage request. For Cursor it opens the app's SQLite state database read-only, unseals an encrypted session on this PC, and requests usage from `cursor.com`. AIquota does not copy those credentials into its settings or quota cache.
 
 Settings and recent readings are stored under `%LOCALAPPDATA%\AIquota`. To renew a login, sign in again through the provider's app. Claude and Cursor usage interfaces are unofficial and may change. This project is independent of the providers.
 

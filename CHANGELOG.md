@@ -1,5 +1,10 @@
 ﻿# AIquota release notes
 
+## 0.2.6
+
+- Renew a Claude Code access token that is near expiry while the login itself is still valid, using Claude Code's credential lock, and write the new tokens back before requesting usage.
+- The 2026-12-14 login check is recorded in [docs/records/2026-12-14-login.md](docs/records/2026-12-14-login.md). Codex and Antigravity keep renewing inside their own CLIs. Cursor's access and refresh sessions expire together.
+
 ## 0.2.5
 
 - Read a Cursor session that the desktop app stores encrypted, then request usage with the existing session.

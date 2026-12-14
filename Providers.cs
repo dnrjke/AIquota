@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
@@ -100,20 +101,8 @@ static partial class Sources {
     }
 
     static async Task<Snapshot> ReadWeb(int index){
-        bool claude=index==0;
-        using var request=new HttpRequestMessage(HttpMethod.Get,claude?
-            "https://api.anthropic.com/api/oauth/usage":"https://cursor.com/api/usage-summary");
-        if(claude){
-            string dir=Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR")??
-                Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE")??Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".claude");
-            var path=Path.Combine(dir,".credentials.json");
-            if(!File.Exists(path))throw new MissingProfile();
-            var access=JsonNode.Parse(await File.ReadAllTextAsync(path))?["claudeAiOauth"]?["accessToken"]?.GetValue<string>();
-            if(string.IsNullOrWhiteSpace(access))throw new LoginRequired();
-            request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",access);
-            request.Headers.Add("anthropic-beta","oauth-2025-04-20");
-            return WebSnapshot(index,await Fetch(request));
-        }
+        if(index==0)return await ReadClaude();
+        using var request=new HttpRequestMessage(HttpMethod.Get,"https://cursor.com/api/usage-summary");
         string cookie="WorkosCursorSessionToken="+await Task.Run(CursorSession);
         request.Headers.Add("Cookie",cookie);
         var extra=ReadSand(cookie);
@@ -126,6 +115,166 @@ static partial class Sources {
         }
         return CursorSnapshot(summary,await extra);
     }
+    // Claude Code keeps a short access token and a longer login. Renew the access token before it expires,
+    // under the same directory locks Claude Code uses, and write both new tokens back before querying usage.
+    static async Task<Snapshot> ReadClaude(){
+        var (access,renewed)=await ClaudeBearer(false);
+        try{return WebSnapshot(0,await Fetch(ClaudeUsage(access)));}
+        catch(LoginRequired) when(!renewed){
+            (access,_)=await ClaudeBearer(true);
+            return WebSnapshot(0,await Fetch(ClaudeUsage(access)));
+        }
+    }
+    static HttpRequestMessage ClaudeUsage(string access){
+        var request=new HttpRequestMessage(HttpMethod.Get,"https://api.anthropic.com/api/oauth/usage");
+        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",access);
+        request.Headers.Add("anthropic-beta","oauth-2025-04-20");
+        return request;
+    }
+    static string ClaudeConfigDir()=>Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR")??
+        Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE")??Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".claude");
+    static async Task<(string Access,bool Renewed)> ClaudeBearer(bool force){
+        var dir=ClaudeConfigDir();
+        var path=Path.Combine(dir,".credentials.json");
+        if(!File.Exists(path))throw new MissingProfile();
+        var (access,_,expires)=ReadOauth(JsonNode.Parse(await File.ReadAllTextAsync(path)) as JsonObject);
+        if(!force && AccessCurrent(access,expires,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))return (access,false);
+        using var held=await HoldClaudeRefresh(dir);
+        var root=JsonNode.Parse(await File.ReadAllTextAsync(path)) as JsonObject;
+        var (latest,refresh,latestExpires)=ReadOauth(root);
+        long nowMs=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if(latest!=access && AccessCurrent(latest,latestExpires,nowMs))return (latest,true);
+        if(!force && AccessCurrent(latest,latestExpires,nowMs))return (latest,false);
+        if(string.IsNullOrWhiteSpace(refresh))throw new LoginRequired();
+        var granted=await PostClaudeRefresh(refresh);
+        var storage=await HoldStorage(dir);
+        try{return (StoreClaudeRefresh(path,refresh,granted.Access,granted.Refresh,granted.ExpiresMs,granted.Scopes),true);}
+        finally{storage?.Dispose();}
+    }
+    internal static bool AccessCurrent(string? access,long expiresAtMs,long nowMs)=>
+        !string.IsNullOrWhiteSpace(access) && (expiresAtMs<=0 || expiresAtMs>nowMs+300_000);
+    static (string Access,string Refresh,long Expires) ReadOauth(JsonObject? root){
+        if(root?["claudeAiOauth"] is not JsonObject oauth)return ("","",0);
+        return (oauth["accessToken"]?.GetValue<string>()??"",oauth["refreshToken"]?.GetValue<string>()??"",LongOf(oauth["expiresAt"]));
+    }
+    static long LongOf(JsonNode? node){
+        if(node==null)return 0;
+        try{return node.GetValue<long>();}
+        catch(Exception e) when(e is InvalidOperationException or FormatException){
+            try{return (long)node.GetValue<double>();}catch(Exception ex) when(ex is InvalidOperationException or FormatException){return 0;}
+        }
+    }
+    static async Task<(string Access,string Refresh,long ExpiresMs,string[]? Scopes)> PostClaudeRefresh(string refresh){
+        var body=new JsonObject{["grant_type"]="refresh_token",["refresh_token"]=refresh,["client_id"]="9d1c250a-e61b-44d9-88ed-5944d1962f5e"};
+        foreach(var url in new[]{"https://platform.claude.com/v1/oauth/token","https://console.anthropic.com/v1/oauth/token"}){
+            using var request=new HttpRequestMessage(HttpMethod.Post,url);
+            request.Headers.TryAddWithoutValidation("User-Agent","axios/1.7.9");
+            var content=new StringContent(body.ToJsonString(),Encoding.UTF8);
+            content.Headers.ContentType=new MediaTypeHeaderValue("application/json");
+            request.Content=content;
+            using var response=await http.SendAsync(request);
+            int status=(int)response.StatusCode;
+            if(status is 404 or 410 or 301 or 302 or 303 or 307 or 308)continue;
+            if(status==401)throw new LoginRequired();
+            if(status==400){
+                var text=await response.Content.ReadAsStringAsync();
+                if(text.Contains("invalid_grant",StringComparison.Ordinal))throw new LoginRequired();
+                throw new InvalidDataException();
+            }
+            if(status==429){
+                var retry=response.Headers.RetryAfter;
+                var seconds=retry?.Delta?.TotalSeconds??(retry?.Date-DateTimeOffset.UtcNow)?.TotalSeconds??60;
+                throw new Limited(Math.Max(1,(long)Math.Ceiling(seconds)));
+            }
+            response.EnsureSuccessStatusCode();
+            var granted=JsonNode.Parse(await response.Content.ReadAsStringAsync()) as JsonObject ?? throw new InvalidDataException();
+            var access=granted["access_token"]?.GetValue<string>();
+            if(string.IsNullOrWhiteSpace(access))throw new LoginRequired();
+            var next=granted["refresh_token"]?.GetValue<string>();
+            if(string.IsNullOrWhiteSpace(next))next=refresh;
+            long life=LongOf(granted["expires_in"]);
+            if(life<=0 || life>10L*365*86400)life=3600;
+            var scope=granted["scope"]?.GetValue<string>();
+            var scopes=string.IsNullOrWhiteSpace(scope)?null:scope.Split(' ',StringSplitOptions.RemoveEmptyEntries);
+            return (access,next,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+life*1000,scopes);
+        }
+        throw new HttpRequestException();
+    }
+    internal static string StoreClaudeRefresh(string path,string postedRefresh,string access,string refresh,long expiresAtMs,string[]? scopes){
+        var root=JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? throw new InvalidDataException();
+        if(root["claudeAiOauth"] is not JsonObject oauth)throw new LoginRequired();
+        var stored=oauth["refreshToken"]?.GetValue<string>()??"";
+        var current=oauth["accessToken"]?.GetValue<string>()??"";
+        if(stored!=postedRefresh){
+            if(string.IsNullOrWhiteSpace(current))throw new LoginRequired();
+            return current;
+        }
+        oauth["accessToken"]=access;
+        oauth["refreshToken"]=refresh;
+        oauth["expiresAt"]=expiresAtMs;
+        if(scopes!=null){
+            var list=new JsonArray();
+            foreach(var scope in scopes)list.Add(scope);
+            oauth["scopes"]=list;
+        }
+        var temp=path+"."+Environment.ProcessId+".tmp";
+        File.WriteAllText(temp,root.ToJsonString(new JsonSerializerOptions{WriteIndented=true})+Environment.NewLine);
+        File.Move(temp,path,true);
+        return access;
+    }
+    static async Task<IDisposable> HoldClaudeRefresh(string dir){
+        var primaryPath=Path.Combine(dir,".oauth_refresh.lock");
+        var legacyPath=RealDir(dir)+".lock";
+        for(int attempt=0;attempt<5;attempt++){
+            var primary=TryHold(primaryPath,60_000);
+            if(primary==null){await Task.Delay(1000+attempt*200);continue;}
+            var legacy=TryHold(legacyPath,60_000);
+            if(legacy!=null)return new HeldDirs(primary,legacy);
+            primary.Dispose();
+            await Task.Delay(1000+attempt*200);
+        }
+        throw new IOException();
+    }
+    static async Task<IDisposable?> HoldStorage(string dir){
+        var path=Path.Combine(dir,".storage-write.lock");
+        for(int attempt=0;attempt<6;attempt++){
+            var held=TryHold(path,15_000);
+            if(held!=null)return held;
+            await Task.Delay(150);
+        }
+        return null;
+    }
+    static HeldDir? TryHold(string path,int staleMs){
+        if(CreateDirectoryW(path,IntPtr.Zero)){
+            try{Directory.SetLastWriteTimeUtc(path,DateTime.UtcNow);}catch(IOException){}
+            return new HeldDir(path);
+        }
+        if(Marshal.GetLastWin32Error()!=183)throw new IOException();
+        DateTime stamp;
+        try{stamp=Directory.GetLastWriteTimeUtc(path);}catch(IOException){return null;}
+        if(DateTime.UtcNow-stamp<=TimeSpan.FromMilliseconds(staleMs))return null;
+        try{Directory.Delete(path);}catch(IOException){return null;}
+        if(!CreateDirectoryW(path,IntPtr.Zero))return null;
+        try{Directory.SetLastWriteTimeUtc(path,DateTime.UtcNow);}catch(IOException){}
+        return new HeldDir(path);
+    }
+    static string RealDir(string dir){
+        try{var target=new DirectoryInfo(dir).ResolveLinkTarget(true);if(target!=null)return target.FullName;}
+        catch(IOException){}
+        return Path.GetFullPath(dir);
+    }
+    sealed class HeldDir:IDisposable{
+        readonly string path;
+        public HeldDir(string path)=>this.path=path;
+        public void Dispose(){try{Directory.Delete(path);}catch(IOException){}}
+    }
+    sealed class HeldDirs:IDisposable{
+        readonly HeldDir primary,legacy;
+        public HeldDirs(HeldDir primary,HeldDir legacy){this.primary=primary;this.legacy=legacy;}
+        public void Dispose(){legacy.Dispose();primary.Dispose();}
+    }
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true,EntryPoint="CreateDirectoryW")]
+    static extern bool CreateDirectoryW(string path,IntPtr security);
     static async Task<JsonNode> Fetch(HttpRequestMessage request){
         using var response=await http.SendAsync(request);
         if((int)response.StatusCode is 401 or 301 or 302 or 303 or 307 or 308)throw new LoginRequired();
